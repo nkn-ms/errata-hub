@@ -15,7 +15,7 @@ const STACK = [
   { area: "フレームワーク", items: "Next.js 16（App Router）/ React 19" },
   { area: "言語", items: "TypeScript" },
   { area: "スタイリング", items: "Tailwind CSS v4" },
-  { area: "認証", items: "Supabase Auth / ソーシャルログイン（Google・GitHub）" },
+  { area: "認証", items: "Supabase Auth（PKCE）/ ソーシャルログイン（Google・GitHub）" },
   { area: "データベース", items: "PostgreSQL（Supabase）/ Prisma v7" },
   { area: "ファイル保存", items: "Supabase Storage" },
   { area: "バリデーション", items: "Zod" },
@@ -204,8 +204,7 @@ export default function TechPage() {
             {/* 改行は JSX が半角スペースに畳むので、全角の括弧や読点の直前では折らない */}
             ブラウザからのリクエストは Vercel 上の Next.js が受け、サーバーコンポーネントや Server Action が
             Supabase（認証・データ永続化・画像の保存）と書誌 API に問い合わせます。
-            ソーシャルログインは PKCE の code フロー、パスワード再発行のメールはリンクの token_hash をサーバーで検証する方式です。
-            外部 API キーはサーバー側に隠蔽しています。
+            認証は PKCE の code フロー、外部 API キーはサーバー側に隠蔽しています。
             書誌 API へはブラウザから直接アクセスせず、サーバーが代理で取得します（閲覧者の IP を外部へ渡さないため）。
           </p>
         </div>
