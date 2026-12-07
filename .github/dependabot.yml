@@ -6,6 +6,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # 公開から7日経った版だけ提案させる。乗っ取られたパッケージの悪意ある版は、たいてい数時間〜数日で
+    # 見つかって取り下げられるので、その間は待つ（インストール時のスクリプトは開発用の依存でも
+    # Vercel のビルド中に本番の環境変数がある所で動くため、開発用だからと緩めない）。
+    # ⚠️ 効くのは定期の更新（version updates）だけで、脆弱性の修正（security updates）は待たずに来る。
+    # 出典: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+    cooldown:
+      default-days: 7
     groups:
       # パッチ・マイナーはまとめて1PRに（レビュー負荷を下げる）
       minor-and-patch:
@@ -18,3 +25,6 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # 理由は npm と同じ（Actions も CI の中で動くコードを取り込む）
+    cooldown:
+      default-days: 7
