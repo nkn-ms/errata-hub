@@ -13,7 +13,7 @@ const ResetRequestSchema = z.object({
 
 /**
  * パスワード再発行メールの送信。
- * フロー全体（resetPasswordForEmail → メール → /auth/confirm → パスワード更新）は公式の形。
+ * フロー全体（resetPasswordForEmail → メール → /auth/callback → パスワード更新）は公式の形。
  * 参考: https://supabase.com/docs/guides/auth/passwords
  */
 export async function requestPasswordResetAction(
@@ -31,11 +31,10 @@ export async function requestPasswordResetAction(
   const origin = await getRequestOrigin();
 
   const supabase = await createClient();
-  // redirectTo はメールのテンプレートが {{ .RedirectTo }} として読み、token_hash を付けてリンクにする
-  // （テンプレートは supabase/templates/recovery.html・本番はダッシュボードに同じものを置く）。
-  // 申し込んだ環境（本番・Preview・ローカル）の /auth/confirm に戻すため、SiteURL でなくこちらを使う。
+  // メールのリンクは PKCE code 付きで /auth/callback に戻る。callback が code を
+  // recovery セッションに交換し、next=updatePassword へ転送する。
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${origin}${routes.auth.confirm}`,
+    redirectTo: `${origin}${routes.auth.callback}?next=${routes.auth.updatePassword}`,
   });
 
   // アカウント列挙対策: 宛先の存在に関わらず常に成功扱いで送信完了画面へ。

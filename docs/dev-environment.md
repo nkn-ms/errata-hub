@@ -103,7 +103,7 @@ npm run dev                    # http://localhost:3000
 ### ⚠️ テスト用のユーザーは管理 API で作る（画面からは作れない）
 
 メールアドレスでの新規登録は閉じている（design.md §7）ので、画面から作れるのは GitHub / Google のアカウントだけ（ローカルは資格情報を置かないと動かない）。
-⚠️ **`Profile` 行を作るのは `/auth/callback`（OAuth の戻り）だけ**（パスワード再発行の戻りは `/auth/confirm` で、Profile は作らない）。管理 API や `signUp` で作ったユーザーは callback を通らないので、`auth.users` にはいても `Profile` が無い（`Report.userId` は Profile への FK なので、そのままでは投稿できない）。
+⚠️ **`Profile` 行を作るのは `/auth/callback`（OAuth・パスワード再発行の戻り）だけ**。管理 API や `signUp` で作ったユーザーは callback を通らないので、`auth.users` にはいても `Profile` が無い（`Report.userId` は Profile への FK なので、そのままでは投稿できない）。
 
 - 手元で試すときは**シードアカウント**（`admin@local.test` / `reader@local.test`）を使う
 - テストで別のユーザーが要るときは `e2e/throwaway-user.ts` のように **管理API でユーザー作成 ＋ `Profile` 行を直接 INSERT** する（`prisma/seed.ts` と同じ方式）

@@ -251,12 +251,6 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# パスワード再発行のメール。リンクを token_hash 方式にして /auth/confirm で確かめる
-# （理由は src/app/auth/confirm/route.ts）。⚠️ 本番はダッシュボードの Email Templates に同じ本文を置く
-[auth.email.template.recovery]
-subject = "パスワードの再設定"
-content_path = "./supabase/templates/recovery.html"
-
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
