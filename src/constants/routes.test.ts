@@ -23,6 +23,7 @@ describe("routes", () => {
 
   it("auth 配下のパスが期待どおり", () => {
     expect(routes.auth.callback).toBe("/auth/callback");
+    expect(routes.auth.confirm).toBe("/auth/confirm");
     expect(routes.auth.error).toBe("/auth/error");
   });
 
