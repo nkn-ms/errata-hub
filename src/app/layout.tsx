@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   //
   // ⚠️ opengraph-image.tsx（ファイル規約）が出す og:image には効かない。そちらの URL は
   //    常にリクエストのホストから組み立てられる（実測: dev は http://localhost:3000/...・
-  //    本番は https://errata-hub.vercel.app/... で、パスとハッシュは同一）。
+  //    本番は https://errata-hub.com/... で、パスとハッシュは同一）。
   //    ＝ Preview を共有すると、その Preview 自身の OG 画像が出る。
   //   出典: node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md
   //         「metadataBase」の項（"metadata fields that require a fully qualified URL"）
@@ -44,7 +44,8 @@ export const metadata: Metadata = {
   // Google Search Console の所有権確認（URL プレフィックスプロパティ）。
   // ⚠️ 消すと所有権が失効し、Search Console のデータが見られなくなる。確認後も残し続けること。
   // 値は秘密ではなく公開される目印（全ページの <head> に出る）。
-  // ※ vercel.app はドメインを間借りしているため DNS 方式は使えず、この方式を選んでいる。
+  // ※ vercel.app の住所のころに、DNS 方式が使えずこの方式で確認した（旧住所のプロパティ）。
+  //    旧住所から新住所への「アドレス変更」の届け出には旧プロパティの所有権が要るので、移転後も消さない。
   verification: {
     google: "CSDEREPOA9nq51Ywk000xDCotcVq_5S9S8qar4gny6s",
   },
