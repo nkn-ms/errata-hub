@@ -13,10 +13,10 @@ import { test, expect, type Page } from "@playwright/test";
 // 絶対 URL になるのは metadataBase（app/layout.tsx）の効果。ホスト部分は環境で変わらない
 // ＝ Preview で測っても本番の住所が出るので、ここも含めて完全一致で見る。
 //
-// ⚠️ トップだけ末尾スラッシュが付かない（実測: "https://errata-hub.vercel.app"）。
+// ⚠️ トップだけ末尾スラッシュが付かない（実測: "https://errata-hub.com"）。
 //    Next.js が metadataBase と相対パスを合成するときに正規化するため。
 
-const SITE = "https://errata-hub.vercel.app";
+const SITE = "https://errata-hub.com";
 
 async function canonicalOf(page: Page, path: string) {
   await page.goto(path);

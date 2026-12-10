@@ -23,7 +23,7 @@ export async function updatePasswordAction(
   }
 
   const supabase = await createClient();
-  // recovery セッション（callback で確立済み）の本人パスワードを更新する。
+  // recovery セッション（/auth/confirm で確立済み）の本人パスワードを更新する。
   // セッションが無い場合は updateUser がエラーを返す。
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
 
