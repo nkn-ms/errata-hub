@@ -32,5 +32,4 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
 }
 
 // ⚠️ メールアドレスでの新規登録（signUp）の操作は置いていない＝閉じている。
-//    本番に独自 SMTP が無く、確認メールが一般の人に届かないため。理由と、開け直すときに
-//    一緒に直すものは docs/design.md §7「メールでの新規登録は閉じている」。
+//    閉じた理由と、開け直すときに一緒に直すものは docs/design.md §7「メールでの新規登録は閉じている」。

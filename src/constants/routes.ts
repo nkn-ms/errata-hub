@@ -35,6 +35,7 @@ export const routes = {
 
   auth: {
     callback: "/auth/callback",
+    confirm: "/auth/confirm",
     error: "/auth/error",
     resetPassword: "/auth/reset-password",
     resetPasswordSent: "/auth/reset-password/sent",
