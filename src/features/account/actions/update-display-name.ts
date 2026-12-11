@@ -43,7 +43,7 @@ export async function updateDisplayNameAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(routes.login);
+    redirect(routes.loginWithNext(routes.account));
   }
 
   try {

@@ -8,7 +8,12 @@ import { LegalConsentNote } from "@/components/layout/legal";
 
 // 会員登録は GitHub / Google のアカウントだけで受け付ける（初回のログインが登録を兼ねる）。
 // メールアドレスでの登録は閉じている＝理由と、開け直すときに一緒に直すものは docs/design.md §7。
-export default function RegisterPage() {
+type Props = {
+  searchParams: Promise<{ next?: string }>;
+};
+
+export default async function RegisterPage({ searchParams }: Props) {
+  const { next = null } = await searchParams;
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
@@ -26,15 +31,15 @@ export default function RegisterPage() {
           </p>
 
           <div className="space-y-2">
-            <GitHubSignInButton />
-            <GoogleSignInButton />
+            <GitHubSignInButton next={next} />
+            <GoogleSignInButton next={next} />
           </div>
 
           <LegalConsentNote action="登録" />
 
           <p className="text-center text-sm text-gray-500">
             すでにアカウントをお持ちの方は
-            <Link href={routes.login} className="text-blue-600 hover:underline ml-1">
+            <Link href={routes.loginWithNext(next)} className="text-blue-600 hover:underline ml-1">
               ログイン
             </Link>
           </p>

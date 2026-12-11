@@ -6,10 +6,18 @@
 // 括弧付きの (site) はルートグループで URL には出ない（= app/(site)/layout.tsx のコメント）。
 // このファイルが集約するのは、その URL を「参照する側」（Link / fetch / redirect）だけ。
 // フォルダ自体のリネームは別途必要。
+function withNext(path: string, next: string | null): string {
+  return next && next !== "/" ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
+
 export const routes = {
   home: "/",
   login: "/login",
   register: "/register",
+  // ログイン後に戻る先を ?next= に載せる。受け取る側は必ず utils/safe-next-path.ts で確かめる
+  // （next は誰でも書き換えられる）。戻り先が無い・トップ（ログイン後の既定と同じ）なら素のパス
+  loginWithNext: (next: string | null) => withNext("/login", next),
+  registerWithNext: (next: string | null) => withNext("/register", next),
   submit: "/submit",
   // 書籍ページの「この本に投稿する」用。対象の本を確定した状態で投稿フォームを開く
   // （素の /submit と同じページで、書籍検索の代わりに確定表示を出す）。

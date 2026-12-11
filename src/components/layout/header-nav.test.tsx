@@ -4,9 +4,13 @@ import { HeaderNav } from "./header-nav";
 
 // ログアウトは Server Action なのでテストではモジュールごとモックする
 vi.mock("@/features/account/actions/logout", () => ({ logoutAction: vi.fn() }));
-// ナビは現在地の判定に usePathname を使う（NavLink）。テストでは Next のルーターが
-// 立っていないので、どのページに居るかをここで決める
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+// ナビは現在地の判定とログインの戻り先に usePathname / useSearchParams を使う。
+// テストでは Next のルーターが立っていないので、どのページに居るかをここで決める
+const { currentPath } = vi.hoisted(() => ({ currentPath: { pathname: "/", search: "" } }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => currentPath.pathname,
+  useSearchParams: () => new URLSearchParams(currentPath.search),
+}));
 
 afterEach(() => {
   cleanup();
@@ -46,5 +50,26 @@ describe("HeaderNav の管理画面リンク", () => {
     fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
 
     expect(screen.getByRole("menuitem", { name: "管理画面" })).toBeTruthy();
+  });
+});
+
+describe("HeaderNav のログイン・会員登録リンク", () => {
+  afterEach(() => {
+    currentPath.pathname = "/";
+    currentPath.search = "";
+  });
+
+  it("いま読んでいるページ（クエリ込み）を戻り先として載せる", () => {
+    currentPath.pathname = "/reports";
+    currentPath.search = "q=react";
+    render(<HeaderNav userName={null} />);
+
+    // デスクトップ列（sm 以上）のリンク。モバイルメニューは閉じているので DOM に無い
+    expect(screen.getByRole("link", { name: "ログイン" }).getAttribute("href")).toBe(
+      "/login?next=%2Freports%3Fq%3Dreact",
+    );
+    expect(screen.getByRole("link", { name: "会員登録" }).getAttribute("href")).toBe(
+      "/register?next=%2Freports%3Fq%3Dreact",
+    );
   });
 });

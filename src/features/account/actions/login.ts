@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/constants/routes";
 import type { AuthState } from "@/features/account/types";
+import { safeNextPath } from "@/utils/safe-next-path";
 
 const LoginSchema = z.object({
   email: z.string().email("有効なメールアドレスを入力してください"),
@@ -16,6 +17,7 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
     email: formData.get("email"),
     password: formData.get("password"),
   });
+  const next = safeNextPath(formData.get("next")?.toString());
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message };
@@ -28,7 +30,7 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
     return { error: "メールアドレスまたはパスワードが正しくありません" };
   }
 
-  redirect(routes.home);
+  redirect(next ?? routes.home);
 }
 
 // ⚠️ メールアドレスでの新規登録（signUp）の操作は置いていない＝閉じている。

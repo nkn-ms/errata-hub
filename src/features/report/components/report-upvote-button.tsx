@@ -36,7 +36,7 @@ export function UpvoteButton({ reportId, initialCount, initialUpvoted, viewer, t
 
   function handleClick() {
     if (viewer === "guest") {
-      router.push(routes.login);
+      router.push(routes.loginWithNext(routes.report(reportId)));
       return;
     }
     startTransition(async () => {

@@ -113,15 +113,16 @@ test.describe("会員登録ページ", () => {
 });
 
 test.describe("認可ゲート（proxy.ts）", () => {
-  test("未ログインで /submit にアクセスすると /login にリダイレクトされる", async ({ page }) => {
-    await page.goto("/submit");
-    await expect(page).toHaveURL(/\/login$/);
+  // 開こうとしたページ（クエリ込み）を ?next= に載せる＝ログイン後にそこへ戻す
+  test("未ログインで /submit にアクセスすると /login にリダイレクトされる（戻り先つき）", async ({ page }) => {
+    await page.goto("/submit?isbn=9784873116860");
+    await expect(page).toHaveURL(/\/login\?next=%2Fsubmit%3Fisbn%3D9784873116860$/);
     await expect(page.getByRole("heading", { name: "ログイン" })).toBeVisible();
   });
 
   test("未ログインで /admin にアクセスすると /login にリダイレクトされる", async ({ page }) => {
     await page.goto("/admin/reports");
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login\?next=%2Fadmin%2Freports$/);
   });
 });
 
