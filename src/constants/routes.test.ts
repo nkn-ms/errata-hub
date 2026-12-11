@@ -21,6 +21,14 @@ describe("routes", () => {
     expect(routes.submitForBook("9784873116860")).toBe("/submit?isbn=9784873116860");
   });
 
+  it("ログイン・会員登録の戻り先は ?next= にエンコードして載せ、無い・トップなら素のパス", () => {
+    expect(routes.loginWithNext("/submit?isbn=9784873116860")).toBe("/login?next=%2Fsubmit%3Fisbn%3D9784873116860");
+    expect(routes.registerWithNext("/reports")).toBe("/register?next=%2Freports");
+    expect(routes.loginWithNext(null)).toBe("/login");
+    expect(routes.registerWithNext(null)).toBe("/register");
+    expect(routes.loginWithNext("/")).toBe("/login");
+  });
+
   it("auth 配下のパスが期待どおり", () => {
     expect(routes.auth.callback).toBe("/auth/callback");
     expect(routes.auth.confirm).toBe("/auth/confirm");

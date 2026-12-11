@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { safeNextPath } from "@/utils/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { routes } from "@/constants/routes";
@@ -78,13 +79,19 @@ export async function getRequestOrigin(): Promise<string> {
  * プロバイダごとの違い（GitHub は OAuth 2.0・Google は OpenID Connect）は Supabase の中で
  * 吸収されるので、アプリ側は provider の文字列が変わるだけになる。
  */
-export async function startOAuth(provider: "github" | "google") {
+export async function startOAuth(provider: "github" | "google", next: FormDataEntryValue | null = null) {
   const origin = await getRequestOrigin();
+  // 戻り先は callback まで持ち回る（プロバイダのサイトを一度出るので、URL に載せておくしかない）。
+  // ここで確かめ、受け取る callback でももう一度確かめる（callback の URL も書き換えられるため）
+  const safeNext = safeNextPath(typeof next === "string" ? next : null);
+  const callbackUrl = safeNext
+    ? `${origin}${routes.auth.callback}?next=${encodeURIComponent(safeNext)}`
+    : `${origin}${routes.auth.callback}`;
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: `${origin}${routes.auth.callback}` },
+    options: { redirectTo: callbackUrl },
   });
 
   if (error || !data.url) {

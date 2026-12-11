@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { buildContentSecurityPolicy } from "@/utils/security-headers";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
+import { routes } from "@/constants/routes";
 
 export async function proxy(request: NextRequest) {
   // CSP の nonce はリクエストごとに使い捨て（推測されないことが安全性の前提）。
@@ -70,7 +71,9 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith(p)
   );
   if (!user && needsAuth) {
-    return withCsp(NextResponse.redirect(new URL("/login", request.url)), csp);
+    // 開こうとしたページ（クエリ込み）を戻り先として渡す＝ログインしたらそこへ戻す
+    const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    return withCsp(NextResponse.redirect(new URL(routes.loginWithNext(next), request.url)), csp);
   }
 
   return withCsp(supabaseResponse, csp);

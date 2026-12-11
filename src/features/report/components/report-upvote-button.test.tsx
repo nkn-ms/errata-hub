@@ -23,10 +23,10 @@ afterEach(() => {
 });
 
 describe("UpvoteButton", () => {
-  it("未ログイン（guest）はクリックで /login へ誘導しアクションを呼ばない", () => {
+  it("未ログイン（guest）はクリックでログイン画面へ誘導し（戻り先はこの投稿）、アクションを呼ばない", () => {
     render(<UpvoteButton reportId="r1" initialCount={0} initialUpvoted={false} viewer="guest" type="ERRATA" />);
     fireEvent.click(screen.getByRole("button"));
-    expect(pushMock).toHaveBeenCalledWith(routes.login);
+    expect(pushMock).toHaveBeenCalledWith("/login?next=%2Freports%2Fr1");
     expect(toggleUpvoteMock).not.toHaveBeenCalled();
   });
 

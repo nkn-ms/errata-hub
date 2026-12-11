@@ -23,7 +23,7 @@ export async function withdrawAccountAction(_prevState: AuthState): Promise<Auth
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(routes.login);
+    redirect(routes.loginWithNext(routes.accountWithdraw));
   }
 
   // 管理者は退会できない（代行退会 = features/account/actions/withdraw-user-as-admin.ts の withdrawUserAsAdminAction と同じ規則）。

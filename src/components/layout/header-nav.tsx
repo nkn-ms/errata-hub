@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { NavLink } from "@/components/ui/nav-link";
 import { routes } from "@/constants/routes";
 import { logoutAction } from "@/features/account/actions/logout";
@@ -18,6 +19,13 @@ const NAV_LINKS = [
   { href: routes.home, label: "ホーム" },
   { href: routes.howToUse, label: "使い方" },
 ] as const;
+
+// いま読んでいるページ（クエリ込み）。ログイン・会員登録のリンクに戻り先として載せる
+function useCurrentPath(): string {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
 
 // ドロップダウン内の項目に共通の見た目（デスクトップのユーザーメニュー・モバイルメニュー共用）。
 const dropdownItemClass = "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50";
@@ -149,6 +157,7 @@ function DesktopUserMenu({ userName, isAdmin }: { userName: string; isAdmin: boo
 function MobileMenu({ userName, isAdmin }: { userName: string | null; isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const currentPath = useCurrentPath();
 
   return (
     <div className="sm:hidden">
@@ -186,10 +195,10 @@ function MobileMenu({ userName, isAdmin }: { userName: string | null; isAdmin: b
             </>
           ) : (
             <>
-              <Link href={routes.register} onClick={close} role="menuitem" className={dropdownItemClass}>
+              <Link href={routes.registerWithNext(currentPath)} onClick={close} role="menuitem" className={dropdownItemClass}>
                 会員登録
               </Link>
-              <Link href={routes.login} onClick={close} role="menuitem" className={dropdownItemClass}>
+              <Link href={routes.loginWithNext(currentPath)} onClick={close} role="menuitem" className={dropdownItemClass}>
                 ログイン
               </Link>
             </>
@@ -214,6 +223,7 @@ export function HeaderNav({
   /** ADMIN のときだけユーザーメニューに管理画面リンクを出す（表示の出し分けであって認可ではない） */
   isAdmin?: boolean;
 }) {
+  const currentPath = useCurrentPath();
   return (
     <div className="relative flex items-center gap-3">
       {/* デスクトップの情報ページリンク（sm 以上）。現在地は背景色＋太字＋aria-current で示す。
@@ -236,14 +246,14 @@ export function HeaderNav({
       ) : (
         <>
           <Link
-            href={routes.register}
+            href={routes.registerWithNext(currentPath)}
             className="hidden sm:block whitespace-nowrap text-sm text-gray-600 hover:text-gray-900 transition-colors"
           >
             会員登録
           </Link>
           {/* 塗りは主 CTA「投稿する」（青）に譲り、ログインは枠線で階層を下げる */}
           <Link
-            href={routes.login}
+            href={routes.loginWithNext(currentPath)}
             className="hidden sm:block whitespace-nowrap text-sm text-gray-700 border border-gray-300 px-4 py-1.5 rounded-md hover:bg-gray-50 transition-colors"
           >
             ログイン

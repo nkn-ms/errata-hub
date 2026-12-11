@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "@/constants/legal";
 import { toDisplayName } from "@/features/account/utils/display-name";
 import { ensureProfile } from "@/features/account/db/profiles";
+import { safeNextPath } from "@/utils/safe-next-path";
+import { routes } from "@/constants/routes";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -52,5 +54,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL(`/auth/error?reason=${result.reason}`, origin));
   }
 
-  return NextResponse.redirect(new URL("/", origin));
+  // ログイン前に開こうとしていたページへ戻す。next は URL に載っているので、ここで改めて確かめる
+  const next = safeNextPath(searchParams.get("next")) ?? routes.home;
+  return NextResponse.redirect(new URL(next, origin));
 }

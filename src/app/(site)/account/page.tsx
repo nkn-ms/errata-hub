@@ -20,7 +20,7 @@ export default async function AccountPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(routes.login);
+    redirect(routes.loginWithNext(routes.account));
   }
 
   const profile = await findAccountSettings(user.id);
