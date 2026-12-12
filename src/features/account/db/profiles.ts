@@ -142,7 +142,8 @@ function toAdminProfileRow(profile: ProfileRowWithAccess): AdminProfileRow {
 // ────────────────────────────────────────────────────────────────────────
 
 export type EnsureProfileResult =
-  | { ok: true }
+  /** created: この呼び出しで Profile を新しく作ったか（＝このサービスを初めて使う人か）。 */
+  | { ok: true; created: boolean }
   /** 退会を経ずに auth ユーザーだけを消して同じメールで登録し直した場合。下のコメント参照。 */
   | { ok: false; reason: "email-conflict" }
   | { ok: false; reason: "profile" };
@@ -169,6 +170,10 @@ export async function ensureProfile(params: {
   termsVersion: string;
 }): Promise<EnsureProfileResult> {
   try {
+    // upsert の戻り値からは「作ったのか既にあったのか」が分からないので、先に有無を見る。
+    // 同じ人の callback が同時に2本走ると両方が created: true になりうるが、
+    // 起きるのは初回の案内（表示名の設定画面）が2回出ることだけなので、upsert の安全側は崩さない。
+    const existing = await prisma.profile.findUnique({ where: { id: params.id }, select: { id: true } });
     await prisma.profile.upsert({
       where: { id: params.id },
       update: {},
@@ -181,7 +186,7 @@ export async function ensureProfile(params: {
         termsVersion: params.termsVersion,
       },
     });
-    return { ok: true };
+    return { ok: true, created: existing === null };
   } catch (e) {
     // upsert は id（＝auth の UUID）で判定するので、退会を経ずに auth ユーザーだけを消して
     // 同じメールで登録し直すと、旧 Profile が email（@unique）を握ったまま create に進んで
@@ -200,8 +205,8 @@ export async function ensureProfile(params: {
 // （理由は features/report/db/reports.ts の冒頭）。戻り値は画面に出さない。
 // ────────────────────────────────────────────────────────────────────────
 
-/** 本人の表示名を変える。Profile が無ければ P2025。 */
-export async function updateDisplayName(profileId: string, displayName: string): Promise<void> {
+/** 本人の表示名を変える。null は未設定（公開ページでは「匿名」）に戻す。Profile が無ければ P2025。 */
+export async function updateDisplayName(profileId: string, displayName: string | null): Promise<void> {
   await prisma.profile.update({ where: { id: profileId }, data: { displayName } });
 }
 

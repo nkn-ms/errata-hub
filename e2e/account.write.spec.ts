@@ -138,6 +138,56 @@ test.describe("表示名の変更（書き込み）", () => {
   });
 });
 
+test.describe("初回の表示名の設定（書き込み）", () => {
+  // 画面へ案内するのは OAuth の callback（e2e では自動化できない）なので、ここでは画面を直接開く
+  test("名前を入れて「はじめる」を押すと保存され、next へ進む", async ({ page }) => {
+    const account = await createThrowawayAccount();
+    await login(page, account);
+
+    const newName = `${account.displayName}初`;
+    await page.goto(`/account/setup?next=${encodeURIComponent("/account")}`);
+    await expect(page.getByText("空欄のままにすると「匿名」と表示されます。")).toBeVisible();
+    await page.getByLabel("表示名（任意）").fill(newName);
+    await page.getByRole("button", { name: "はじめる" }).click();
+    await page.waitForURL(/\/account$/);
+    await expect(page.locator("#displayName")).toHaveValue(newName);
+
+    await withdraw(page);
+  });
+
+  test("空欄のまま進むと「匿名」になる", async ({ page }) => {
+    const account = await createThrowawayAccount();
+    await login(page, account);
+
+    await page.goto("/account/setup");
+    await page.getByLabel("表示名（任意）").fill("");
+    await page.getByRole("button", { name: "はじめる" }).click();
+    await page.waitForURL((url) => url.pathname === "/");
+
+    await page.goto(`/users/${account.id}`);
+    await expect(page.getByRole("heading", { name: "匿名" })).toBeVisible();
+
+    await withdraw(page);
+  });
+});
+
+test.describe("表示名を空に戻す（書き込み）", () => {
+  test("アカウント設定で空欄にすると「匿名」に戻る", async ({ page }) => {
+    const account = await createThrowawayAccount();
+    await login(page, account);
+
+    await page.goto("/account");
+    await page.locator("#displayName").fill("");
+    await page.getByRole("button", { name: "表示名を変更" }).click();
+    await expect(page.getByText("表示名を更新しました。")).toBeVisible();
+
+    await page.goto(`/users/${account.id}`);
+    await expect(page.getByRole("heading", { name: "匿名" })).toBeVisible();
+
+    await withdraw(page);
+  });
+});
+
 test.describe("パスワード再発行（書き込み）", () => {
   test("登録済みメールで送信すると送信完了ページに進む", async ({ page }) => {
     await page.goto("/auth/reset-password");

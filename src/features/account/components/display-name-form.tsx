@@ -23,11 +23,10 @@ export function DisplayNameForm({ currentDisplayName }: { currentDisplayName: st
           type="text"
           maxLength={PROFILE_LIMITS.displayName}
           defaultValue={currentDisplayName ?? ""}
-          placeholder="表示名を入力"
           className="w-full text-sm border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <p className="mt-1 text-xs text-gray-400">
-          投稿に表示される名前です（{PROFILE_LIMITS.displayName}文字以内）。
+          投稿に表示される名前です（{PROFILE_LIMITS.displayName}文字以内）。空欄にすると「匿名」と表示されます。
         </p>
       </div>
 
