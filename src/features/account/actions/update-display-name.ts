@@ -1,24 +1,15 @@
 "use server";
 
-import { z } from "zod";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/constants/routes";
-import { PROFILE_LIMITS } from "@/features/account/constants";
+import { DisplayNameSchema } from "@/features/account/schema";
 import { updateDisplayName } from "@/features/account/db/profiles";
 import type { ProfileState } from "@/features/account/types";
 
-const DisplayNameSchema = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .min(1, "表示名を入力してください")
-    .max(PROFILE_LIMITS.displayName, `表示名は${PROFILE_LIMITS.displayName}文字以内で入力してください`),
-});
-
 /**
- * 表示名の変更（本人のセルフサービス）。
+ * 表示名の変更（本人のセルフサービス）。空欄にすると未設定（「匿名」）に戻る。
  *
  * 表示の正は Profile.displayName のみ。user_metadata.display_name は会員登録フォームから
  * callback での Profile 作成へ値を運ぶ一度きりの用途で、以後は参照も同期もしない
