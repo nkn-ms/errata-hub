@@ -45,7 +45,7 @@ export default function PrivacyPage() {
             <strong>投稿に関する情報</strong>
             <BulletList>
               <li>
-                投稿された正誤情報・改善提案等の内容、対象書籍、該当箇所、添付画像（実装時）など。これらは公開情報として扱われます。
+                投稿された正誤情報・改善提案等の内容、対象書籍、該当箇所、添付画像など。これらは公開情報として扱われます。
               </li>
             </BulletList>
           </li>
