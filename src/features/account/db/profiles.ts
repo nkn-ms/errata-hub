@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { ANONYMOUS_DISPLAY_NAME } from "@/constants/display-name";
 import { isWithdrawnEmail, WITHDRAWN_DISPLAY_NAME } from "@/utils/withdrawal";
 
 /**
@@ -50,7 +51,7 @@ export async function findPublicProfile(id: string): Promise<PublicProfile | nul
   const withdrawn = isWithdrawnEmail(profile.email);
   return {
     id: profile.id,
-    displayName: withdrawn ? WITHDRAWN_DISPLAY_NAME : (profile.displayName ?? "匿名"),
+    displayName: withdrawn ? WITHDRAWN_DISPLAY_NAME : (profile.displayName ?? ANONYMOUS_DISPLAY_NAME),
     isWithdrawn: withdrawn,
     // 退会済みなら公開リンクも出さない（表示側で分岐させず、ここで落とす）
     githubUsername: withdrawn ? null : profile.githubUsername,

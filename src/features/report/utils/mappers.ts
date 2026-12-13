@@ -1,5 +1,6 @@
 import type { Report as PrismaReport, Book, Publisher, ReportImage, ReportAddendum, PublisherComment, Profile } from "@/generated/prisma/client";
 import type { Report } from "@/features/report/types";
+import { ANONYMOUS_DISPLAY_NAME } from "@/constants/display-name";
 import { isWithdrawnEmail, WITHDRAWN_DISPLAY_NAME } from "@/utils/withdrawal";
 import { formatJstDate, formatJstDateTime, shortId } from "@/utils/format";
 
@@ -23,7 +24,7 @@ export function mapReport(f: PrismaReportWithRelations): Report {
   return {
     id: f.id,
     userId: f.userId,
-    userName: withdrawn ? WITHDRAWN_DISPLAY_NAME : f.user?.displayName ?? "匿名",
+    userName: withdrawn ? WITHDRAWN_DISPLAY_NAME : f.user?.displayName ?? ANONYMOUS_DISPLAY_NAME,
     userIdShort: shortId(f.userId),
     isWithdrawn: withdrawn,
     title: f.title,

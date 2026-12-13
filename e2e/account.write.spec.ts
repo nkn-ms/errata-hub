@@ -163,6 +163,10 @@ test.describe("初回の表示名の設定（書き込み）", () => {
     await page.getByLabel("表示名（任意）").fill("");
     await page.getByRole("button", { name: "はじめる" }).click();
     await page.waitForURL((url) => url.pathname === "/");
+    // ヘッダーも「匿名」。メールアドレスは出さない（画面共有などで写り込む）
+    const userMenu = page.locator('header button[aria-haspopup="menu"]');
+    await expect(userMenu).toContainText("匿名");
+    await expect(userMenu).not.toContainText(account.email);
 
     await page.goto(`/users/${account.id}`);
     await expect(page.getByRole("heading", { name: "匿名" })).toBeVisible();
