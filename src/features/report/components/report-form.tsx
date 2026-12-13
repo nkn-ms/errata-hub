@@ -103,6 +103,8 @@ type Props = {
   bookPicker?: ReactNode;
   /** 選んだ本に既に登録されている公式の正誤表。投稿前に案内して重複投稿を減らす */
   knownErratumUrl?: string | null;
+  /** 確認画面に出す投稿者名（未設定なら「匿名」に解決済み） */
+  authorName: string;
   /**
    * 投稿を作る操作（Server Action）。書籍と出版社の用意もする＝複数のフィーチャーにまたがるので、
    * 組み立てる側（app）が持って渡す（app/(site)/submit/create-report.ts）。フォームは何を呼ぶかを知らない。
@@ -110,7 +112,7 @@ type Props = {
   createReport: (input: ReportInput) => Promise<CreateReportResult>;
 };
 
-export function ReportForm({ book, bookPicker, knownErratumUrl = null, createReport }: Props) {
+export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorName, createReport }: Props) {
   const router = useRouter();
   // 投稿の中身は1つのオブジェクトで持つ（欄ごとの useState を並べない）。
   // 編集フォームと同じ形にしておくと、検証も送信用の変換も同じ関数を通せる = report-fields.tsx
@@ -393,6 +395,16 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, createRep
                 </div>
               </SummaryRow>
             )}
+
+            {/* フォームには無い行。名前が公開される直前のここで知らせる。
+                ⚠️ アカウント設定へのリンクは置かない（移動すると入力と画像が消える）。
+                投稿した後に変えても過去の投稿に反映されるので、先に変えに行く必要は無い */}
+            <SummaryRow label="投稿者名">
+              {authorName}
+              <span className="block text-gray-500">
+                名前はアカウント設定でいつでも変えられます（投稿した後でも、過去の投稿に反映されます）。
+              </span>
+            </SummaryRow>
           </dl>
         </section>
 

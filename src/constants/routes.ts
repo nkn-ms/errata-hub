@@ -28,6 +28,8 @@ export const routes = {
   terms: "/terms",
   privacy: "/privacy",
   account: "/account",
+  // 初めてログインした人に表示名を決めてもらう画面。済んだら next へ進む（検証は受け取るアクション側）
+  accountSetupWithNext: (next: string | null) => withNext("/account/setup", next),
   accountWithdraw: "/account/withdraw",
   accountWithdrawn: "/account/withdrawn",
 

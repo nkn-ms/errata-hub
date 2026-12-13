@@ -1,4 +1,7 @@
 import { SubmitForm } from "./submit-form";
+import { createClient } from "@/lib/supabase/server";
+import { ANONYMOUS_DISPLAY_NAME } from "@/constants/display-name";
+import { findAccountSettings } from "@/features/account/db/profiles";
 import { findBookByIsbn } from "@/features/book/db/books";
 import { toCanonicalIsbn } from "@/utils/isbn";
 import { FORM_COLUMN } from "@/constants/layout";
@@ -15,6 +18,13 @@ export default async function SubmitPage({ searchParams }: Props) {
   // フォールバックする（対象の本が分からないだけで、投稿自体はできるため）。
   const canonicalIsbn = typeof isbn === "string" ? toCanonicalIsbn(isbn) : null;
   const preselected = canonicalIsbn ? await findBookByIsbn(canonicalIsbn) : null;
+
+  // 確認画面に出す投稿者名。未ログインは proxy がログイン画面へ送るので、ここには来ない
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const profile = user ? await findAccountSettings(user.id) : null;
 
   return (
     <div className={FORM_COLUMN}>
@@ -41,6 +51,7 @@ export default async function SubmitPage({ searchParams }: Props) {
         }
         // 登録済みの正誤表はサーバー側で分かるので、クライアントから引き直さない
         initialErratumUrl={preselected?.erratumUrl ?? null}
+        authorName={profile?.displayName ?? ANONYMOUS_DISPLAY_NAME}
       />
     </div>
   );

@@ -24,9 +24,11 @@ type Props = {
   initialBook: BookData | null;
   /** 上と同じ経路で、サーバー側が既に知っている正誤表 URL */
   initialErratumUrl: string | null;
+  /** 確認画面に出す投稿者名（未設定なら「匿名」に解決済み） */
+  authorName: string;
 };
 
-export function SubmitForm({ initialBook, initialErratumUrl }: Props) {
+export function SubmitForm({ initialBook, initialErratumUrl, authorName }: Props) {
   const [book, setBook] = useState<BookData | null>(initialBook);
   const [knownErratumUrl, setKnownErratumUrl] = useState<string | null>(initialErratumUrl);
 
@@ -37,6 +39,7 @@ export function SubmitForm({ initialBook, initialErratumUrl }: Props) {
     <ReportForm
       book={book}
       knownErratumUrl={knownErratumUrl}
+      authorName={authorName}
       createReport={createReportAction}
       bookPicker={
         preselected ? undefined : (

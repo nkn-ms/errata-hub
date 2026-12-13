@@ -120,6 +120,8 @@ test.describe("投稿フォーム（書き込み）", () => {
     await expect(summary.filter({ hasText: "E2E確認画面" })).toBeVisible();
     await expect(summary.filter({ hasText: "正字コード" })).toBeVisible();
     await expect(summary.filter({ hasText: "文字コード" })).toBeVisible();
+    // 公開される投稿者名を、投稿する前に見せる（シードの表示名 = prisma/seed.ts）
+    await expect(summary.filter({ hasText: "ローカル読者" })).toBeVisible();
     // 入力していない任意の欄は行ごと出さない（未入力の行が並ぶと書いた内容が埋もれる）
     await expect(page.getByText("備考", { exact: true })).toHaveCount(0);
 

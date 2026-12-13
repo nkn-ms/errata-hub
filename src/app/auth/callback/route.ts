@@ -30,13 +30,11 @@ export async function GET(request: NextRequest) {
   }
 
   const email = data.user.email ?? "";
-  // display_name はメールでの登録（今は閉じている）が入れていた値。OAuth（GitHub 等）には無いので、
-  // プロバイダ由来の氏名（full_name）→アカウント名（user_name）の順で補う。
-  const meta = data.user.user_metadata ?? {};
-  const displayName =
-    toDisplayName(meta.display_name) ??
-    toDisplayName(meta.full_name) ??
-    toDisplayName(meta.user_name);
+  // display_name はメールでの登録（今は閉じている）で本人が入力した値。
+  // ⚠️ OAuth の氏名（full_name）やアカウント名（user_name）は使わない。Google の氏名はほぼ実名で、
+  //    本人が公開を選んでいない名前が投稿者名として出てしまう。OAuth の人は空（＝「匿名」）で作り、
+  //    下の初回の設定画面で本人に決めてもらう。
+  const displayName = toDisplayName(data.user.user_metadata?.display_name);
 
   // Profile が無ければ作る（理由と失敗時の扱いは features/account/db/profiles.ts の ensureProfile）。
   const result = await ensureProfile({
@@ -55,6 +53,8 @@ export async function GET(request: NextRequest) {
   }
 
   // ログイン前に開こうとしていたページへ戻す。next は URL に載っているので、ここで改めて確かめる
-  const next = safeNextPath(searchParams.get("next")) ?? routes.home;
-  return NextResponse.redirect(new URL(next, origin));
+  const next = safeNextPath(searchParams.get("next"));
+  // 初めての人は、戻る前に表示名を決める画面を1枚挟む（空欄のままでも進める）
+  const destination = result.created ? routes.accountSetupWithNext(next) : (next ?? routes.home);
+  return NextResponse.redirect(new URL(destination, origin));
 }
