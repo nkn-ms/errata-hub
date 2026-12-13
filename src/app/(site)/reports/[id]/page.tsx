@@ -128,12 +128,12 @@ export default async function ReportDetailPage({ params }: Props) {
               画面が広いときだけ一段大きくする＝next/image の width/height は縦横比の宣言であって
               表示サイズではないので、レスポンシブは CSS 側の仕事 */}
           <BookCover src={report.coverImage} alt={report.bookTitle} width={64} height={90} className="w-16 sm:w-20 shrink-0" />
-          <div>
+          <div className="min-w-0">
             <Link href={routes.book(report.isbn)} className="font-medium text-blue-700 hover:underline">
               {report.bookTitle}
             </Link>
-            {report.bookAuthor && <p className="text-sm text-gray-600 mt-0.5">{report.bookAuthor}</p>}
-            {report.publisher && <p className="text-sm text-gray-500">{report.publisher}</p>}
+            {report.bookAuthor && <p className="text-base text-gray-600 mt-0.5">{report.bookAuthor}</p>}
+            {report.publisher && <p className="text-base text-gray-500">{report.publisher}</p>}
             {report.isbn && (
               <p className="text-xs text-gray-400 mt-1">
                 ISBN: <span className="font-mono">{report.isbn}</span>
@@ -145,7 +145,7 @@ export default async function ReportDetailPage({ params }: Props) {
                   href={report.erratumUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="text-sm text-blue-700 hover:underline"
+                  className="text-base text-blue-700 hover:underline wrap-anywhere"
                 >
                   公式の正誤表を見る（{destinationLabelOf(report.erratumUrl)}）
                   <ExternalLinkMark />
@@ -156,7 +156,7 @@ export default async function ReportDetailPage({ params }: Props) {
         </div>
 
         {/* 版・刷・位置情報。数字を等幅にする理由は report-card.tsx の ErrataSummary のコメント参照 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm tabular-nums">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-base tabular-nums">
           {(report.edition || report.printing) && (
             <div>
               <p className="text-xs text-gray-500 mb-0.5">版・刷</p>
@@ -194,9 +194,9 @@ export default async function ReportDetailPage({ params }: Props) {
         {/* 誤り → 正しい表記 */}
         {(report.wrong || report.correct) && (
           <div>
-            {/* ⭐ **読ませる本文はここから 16px**（誤/正の中身・詳細内容・備考・運営者の補足、
-                下の追記と出版社の回答も同じ）。ラベルは 12px のままにしてあり、**サイズの差が
-                そのまま「見出しか本文か」の区別**になる。
+            {/* ⭐ **この画面の読ませる文字は 16px**（書籍情報・版や位置・誤/正の中身・詳細内容・備考・
+                運営者の補足、下の追記と出版社の回答、その入力欄も同じ）。ラベルは 12px のままにしてあり、
+                **サイズの差がそのまま「見出しか本文か」の区別**になる。
                 一覧やカードは 14px の密度のままで、詳細だけ大きいのは意図的
                 ＝ここは読む場所なので、拾い読みする一覧と同じ密度にする理由が無い。 */}
             <p className="text-xs text-gray-500 mb-2">正誤情報</p>
@@ -298,7 +298,7 @@ export default async function ReportDetailPage({ params }: Props) {
 
         {/* 修正済み情報 */}
         {report.status === "FIXED" && (report.fixedEdition || report.fixedPrinting) && (
-          <div className="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
+          <div className="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-base text-green-800">
             ✅ {report.fixedEdition && `第${report.fixedEdition}版`}
             {report.fixedEdition && report.fixedPrinting && " "}
             {report.fixedPrinting && `第${report.fixedPrinting}刷`}
