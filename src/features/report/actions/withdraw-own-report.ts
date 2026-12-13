@@ -42,10 +42,10 @@ export async function withdrawOwnReportAction(id: string): Promise<ReportActionS
       const found = await findReportForDeletion(id, tx);
       if (!found) return { error: "投稿が見つかりません" };
       if (found.userId !== user.id) {
-        return { error: "この投稿を取り下げる権限がありません" };
+        return { error: "この投稿を削除する権限がありません" };
       }
       if (found.status !== "PENDING") {
-        return { error: "連絡済みの投稿は取り下げられません。追記でご対応ください。" };
+        return { error: "連絡済みの投稿は削除できません。追記でご対応ください。" };
       }
 
       await deleteReport(id, tx);
@@ -64,7 +64,7 @@ export async function withdrawOwnReportAction(id: string): Promise<ReportActionS
     });
   } catch (error) {
     console.error(error);
-    return { error: "取り下げに失敗しました" };
+    return { error: "投稿の削除に失敗しました" };
   }
 
   if (result.error !== undefined) return result;

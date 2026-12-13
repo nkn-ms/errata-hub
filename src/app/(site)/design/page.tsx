@@ -44,7 +44,7 @@ const GRAY_ROLES: Partial<Record<(typeof SHADES)[number], string>> = {
 const BUTTON_SAMPLES: { variant: ButtonVariant; label: string; use: string }[] = [
   { variant: "primary", label: "確認する", use: "その画面の主たる操作。原則1画面に1つ" },
   { variant: "secondary", label: "キャンセル", use: "主たる操作の隣に置く、戻る側の操作" },
-  { variant: "danger", label: "取り下げる", use: "取り消せない操作" },
+  { variant: "danger", label: "削除する", use: "取り消せない操作" },
   { variant: "dangerOutline", label: "削除", use: "破壊的だが画面の主役ではない操作（管理画面）" },
 ];
 
@@ -243,7 +243,7 @@ export default function DesignPage() {
 
         <Section id="form" title="フォームの部品">
           <p className="text-sm text-gray-700">
-            投稿・編集・追記・取り下げ・出版社からの回答という5つのフォームが、同じ部品を共有しています。
+            投稿・編集・追記・削除・出版社からの回答という5つのフォームが、同じ部品を共有しています。
             うち投稿と編集は入力欄の並びがそのまま同じなので、共有しているのは見た目だけではありません。
             <strong>入力の検証と、送信用の値への変換</strong>まで同じ関数を通します。
           </p>

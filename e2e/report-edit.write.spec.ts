@@ -122,17 +122,17 @@ test.describe("投稿者による編集（未対応の間）", () => {
   });
 });
 
-test.describe("投稿の取り下げ（未対応の間）", () => {
-  test("自分の投稿を取り下げると消え、詳細ページは 404 になる", async ({ page }) => {
-    const title = `E2E取り下げテスト ${Date.now()}`;
+test.describe("投稿者による投稿の削除（未対応の間）", () => {
+  test("自分の投稿を削除すると消え、詳細ページは 404 になる", async ({ page }) => {
+    const title = `E2E投稿削除テスト ${Date.now()}`;
     await login(page, READER);
     const reportId = await createThrowawayReport(page, title);
 
     await page.goto(`/reports/${reportId}/edit`);
 
     // 押しただけでは消えない（取り消せない操作なので確認のダイアログを通す）
-    await page.getByRole("button", { name: "取り下げる" }).click();
-    await expect(page.getByRole("heading", { name: "この投稿を取り下げます" })).toBeVisible();
+    await page.getByRole("button", { name: "削除する" }).click();
+    await expect(page.getByRole("heading", { name: "この投稿を削除します" })).toBeVisible();
     // 何を消すのかを名前で見せる（別の投稿を開いている取り違えを防ぐ）
     await expect(page.getByRole("dialog").getByText(title)).toBeVisible();
 
@@ -142,16 +142,16 @@ test.describe("投稿の取り下げ（未対応の間）", () => {
 
     // 確定すると投稿者のページへ送られる（元のページはもう無い）
     await page.goto(`/reports/${reportId}/edit`);
-    await page.getByRole("button", { name: "取り下げる" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "取り下げる" }).click();
+    await page.getByRole("button", { name: "削除する" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "削除する" }).click();
     await page.waitForURL(/\/users\/[^/]+$/);
 
     const response = await page.goto(`/reports/${reportId}`);
     expect(response?.status()).toBe(404);
   });
 
-  test("連絡後は取り下げられない（編集画面が開かない）", async ({ page, browser }) => {
-    const title = `E2E取り下げ不可テスト ${Date.now()}`;
+  test("連絡後は削除できない（編集画面が開かない）", async ({ page, browser }) => {
+    const title = `E2E投稿削除不可テスト ${Date.now()}`;
     await login(page, READER);
     const reportId = await createThrowawayReport(page, title);
 
@@ -161,10 +161,10 @@ test.describe("投稿の取り下げ（未対応の間）", () => {
       await login(adminPage, ADMIN);
       await forwardAsAdmin(adminPage, reportId);
 
-      // 取り下げのボタンは編集画面にしか無く、その編集画面が連絡後は開かない
+      // 削除のボタンは編集画面にしか無く、その編集画面が連絡後は開かない
       await page.goto(`/reports/${reportId}/edit`);
       await page.waitForURL(/\/reports\/[^/]+$/);
-      await expect(page.getByRole("button", { name: "取り下げる" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "削除する" })).toHaveCount(0);
 
       await deleteReportAsAdmin(adminPage, reportId);
     } finally {
