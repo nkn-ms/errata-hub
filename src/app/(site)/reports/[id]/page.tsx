@@ -128,7 +128,7 @@ export default async function ReportDetailPage({ params }: Props) {
               画面が広いときだけ一段大きくする＝next/image の width/height は縦横比の宣言であって
               表示サイズではないので、レスポンシブは CSS 側の仕事 */}
           <BookCover src={report.coverImage} alt={report.bookTitle} width={64} height={90} className="w-16 sm:w-20 shrink-0" />
-          <div className="min-w-0">
+          <div className="wrap-anywhere">
             <Link href={routes.book(report.isbn)} className="font-medium text-blue-700 hover:underline">
               {report.bookTitle}
             </Link>
@@ -145,7 +145,7 @@ export default async function ReportDetailPage({ params }: Props) {
                   href={report.erratumUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="text-base text-blue-700 hover:underline wrap-anywhere"
+                  className="text-base text-blue-700 hover:underline"
                 >
                   公式の正誤表を見る（{destinationLabelOf(report.erratumUrl)}）
                   <ExternalLinkMark />
