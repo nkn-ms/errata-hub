@@ -22,15 +22,20 @@ import { StatusBadge } from "@/features/report/components/report-status-badge";
 export function CompactReportTable({ data }: { data: Report[] }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-x-auto">
-      <table className="w-full text-left">
+      {/* 列の幅は中身でなく、ここで決める（table-fixed）。既定の自動レイアウトは全行の中身から幅を
+          割り振るので、書籍名が長く誤/正が短い行があると内容の列が縮み、短い誤/正まで「…」で切れていた。
+          幅は各列の最長の中身（種別「改善提案」・位置「第12版 第34刷」・ステータス「正誤表に掲載」・日付）に
+          左右の余白を足した値。書籍は2行で切り、残りは全部、主役の内容に渡す。
+          最小幅より狭い画面では、外側の overflow-x-auto で横スクロールになる（内容に 224px 以上を残す値） */}
+      <table className="w-full min-w-[56rem] table-fixed text-left">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            <th className="px-4 py-3 whitespace-nowrap">種別</th>
-            <th className="px-4 py-3">書籍</th>
+            <th className="w-24 px-4 py-3 whitespace-nowrap">種別</th>
+            <th className="w-60 px-4 py-3">書籍</th>
             <th className="px-4 py-3">内容</th>
-            <th className="px-4 py-3 whitespace-nowrap">位置</th>
-            <th className="px-4 py-3 whitespace-nowrap">ステータス</th>
-            <th className="px-4 py-3 text-right whitespace-nowrap">投稿</th>
+            <th className="w-28 px-4 py-3 whitespace-nowrap">位置</th>
+            <th className="w-32 px-4 py-3 whitespace-nowrap">ステータス</th>
+            <th className="w-24 px-4 py-3 text-right whitespace-nowrap">投稿</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
