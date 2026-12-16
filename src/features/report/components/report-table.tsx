@@ -106,7 +106,7 @@ const columns: ColumnDef<typeof features, Report>[] = [
       <Link
         href={routes.book(row.original.isbn)}
         // 実データの書籍名は長い。nowrap にすると1行で横幅を食い潰すので折り返させる
-        className="font-medium text-sm text-blue-700 hover:underline line-clamp-2 max-w-48"
+        className="font-medium text-base text-blue-700 hover:underline line-clamp-2 max-w-48"
         onClick={(e) => e.stopPropagation()}
       >
         {row.original.bookTitle}
@@ -261,7 +261,7 @@ export function ReportTable({
           placeholder="書籍名・投稿内容で検索..."
           value={globalFilter}
           onChange={(e) => setGlobalFilter(e.target.value)}
-          className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="border border-gray-300 rounded-md px-3 py-1.5 text-base w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <SelectField
           aria-label="種別で絞り込む"
