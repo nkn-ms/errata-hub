@@ -206,7 +206,7 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
               aria-describedby="addendum-count"
               rows={3}
               placeholder="例: ページ番号は p.141 ではなく p.142 の誤りでした"
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
             <CharCounter id="addendum-count" value={body} max={REPORT_LIMITS.addendum} />
           </div>
@@ -299,7 +299,7 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
       >
         <div className="space-y-4 rounded-lg bg-white p-6">
           <h2 className="text-base font-semibold text-gray-900">この内容で追記します</h2>
-          <p className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 whitespace-pre-wrap">
+          <p className="rounded-md border border-gray-200 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap">
             {body}
           </p>
           {images.length > 0 && (

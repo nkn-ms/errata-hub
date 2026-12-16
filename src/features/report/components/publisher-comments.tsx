@@ -112,7 +112,7 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
               aria-describedby="publisher-comment-count"
               rows={3}
               placeholder="例: ご指摘の箇所は誤りでした。第3刷で修正いたします。"
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
             <CharCounter
               id="publisher-comment-count"
@@ -146,7 +146,7 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
               {commentAs.byAdmin && "（運営者が代理で記載）"}
             </p>
           )}
-          <p className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 whitespace-pre-wrap">
+          <p className="rounded-md border border-gray-200 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap">
             {body}
           </p>
           <p className="text-xs text-gray-500">
