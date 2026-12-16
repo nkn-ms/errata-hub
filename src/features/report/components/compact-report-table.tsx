@@ -44,7 +44,7 @@ export function CompactReportTable({ data }: { data: Report[] }) {
               <td className="px-4 py-3 align-top">
                 <Link
                   href={routes.report(r.id)}
-                  className="text-sm font-medium text-gray-900 hover:underline after:absolute after:inset-0 after:content-['']"
+                  className="text-base font-medium text-gray-900 hover:underline line-clamp-2 after:absolute after:inset-0 after:content-['']"
                 >
                   {r.bookTitle}
                 </Link>

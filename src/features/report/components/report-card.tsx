@@ -41,7 +41,7 @@ export function getLocationLabel(report: Report): string {
 export function ErrataSummary({ report }: { report: Report }) {
   if (report.wrong && report.correct) {
     return (
-      <div className="text-sm space-y-0.5 tabular-nums">
+      <div className="text-base space-y-0.5 tabular-nums">
         <div className="line-clamp-1 text-gray-800">
           <span className="font-semibold text-gray-900">誤:</span> {report.wrong}
         </div>
@@ -51,7 +51,7 @@ export function ErrataSummary({ report }: { report: Report }) {
       </div>
     );
   }
-  return <div className="text-sm text-gray-800 line-clamp-2">{report.content ?? ""}</div>;
+  return <div className="text-base text-gray-800 line-clamp-2">{report.content ?? ""}</div>;
 }
 
 // 「第2版 第3刷 p.42」。一覧（トップ・/reports）は列数を絞るため、版・刷と位置を1セルにまとめる。
@@ -134,7 +134,7 @@ export function ReportCard({ report }: { report: Report }) {
         </div>
 
         {/* どの本か・どこか */}
-        <div className="text-sm font-medium text-gray-900 truncate">{report.bookTitle}</div>
+        <div className="text-base font-medium text-gray-900 truncate">{report.bookTitle}</div>
         {(editionLabel || locationLabel) && (
           <div className="text-xs text-gray-500 tabular-nums">
             {[editionLabel, locationLabel].filter(Boolean).join(" ・ ")}

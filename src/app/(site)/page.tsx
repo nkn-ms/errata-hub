@@ -82,7 +82,7 @@ export default async function Home({ searchParams }: Props) {
           placeholder="書籍名・投稿内容で検索..."
           aria-label="投稿を検索"
           // スマホでは1行を占め、絞り込みは下へ折り返す（横並びのままだと入力欄が潰れる）
-          className="w-full sm:w-auto sm:min-w-0 sm:flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full sm:w-auto sm:min-w-0 sm:flex-1 border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <SelectField name="type" aria-label="種別で絞り込む" className="py-2">
           <option value="">種別：すべて</option>
