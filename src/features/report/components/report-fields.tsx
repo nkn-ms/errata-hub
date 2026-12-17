@@ -372,7 +372,7 @@ export function ReportContentFields({ value, onChange }: Props) {
               value={value.locationNote}
               onChange={(e) => onChange({ locationNote: e.target.value })}
               maxLength={REPORT_LIMITS.locationNote}
-              placeholder={value.hasMultiplePages ? "例: p.58〜60、または p.70, p.101" : "例: ページ中央の図、p.102にも同様の誤りあり"}
+              placeholder={value.hasMultiplePages ? "例: p.58〜60、または p.70, p.101" : "例: 中央の図、p.102も同様"}
               className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
