@@ -254,7 +254,7 @@ export function ReportTable({
   return (
     <div className="space-y-4">
       {/* フィルターバー */}
-      <div className="flex flex-wrap gap-3 items-center">
+      <div className="flex flex-wrap gap-2 items-center">
         <input
           type="text"
           // 絞り込みバーの部品は見出しを持たず、placeholder と先頭の option が

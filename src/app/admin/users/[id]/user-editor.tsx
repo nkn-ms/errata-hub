@@ -191,7 +191,7 @@ export default function AdminUserEditor({
             {/* ⚠️ 外す印を付けた行を一覧から消さない。消すと「消えた」のか「壊れた」のか
                 区別が付かず、押し間違いも戻せない（投稿の画像で実機指摘を受けた形と同じ） */}
             {access.map((a) => (
-              <li key={a.publisherId} className="flex items-center justify-between gap-3 text-sm">
+              <li key={a.publisherId} className="flex items-center justify-between gap-3 text-base">
                 <span className={isRemoved(a.publisherId) ? "text-gray-500 line-through" : "text-gray-800"}>
                   {a.publisherName}
                 </span>
@@ -213,7 +213,7 @@ export default function AdminUserEditor({
               </li>
             ))}
             {added.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
+              <li key={p.id} className="flex items-center justify-between gap-3 text-base">
                 <span className="text-gray-800">{p.name}</span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-gray-500">追加予定</span>
@@ -290,7 +290,7 @@ export default function AdminUserEditor({
                 value={withdrawConfirmation}
                 onChange={(e) => setWithdrawConfirmation(e.target.value)}
                 autoComplete="off"
-                className="w-full text-sm border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+                className="w-full text-base border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
               />
             </div>
             <Button

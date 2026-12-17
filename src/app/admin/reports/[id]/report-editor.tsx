@@ -107,7 +107,7 @@ export function AdminReportEditor({ id, currentStatus, currentStatusNote, curren
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
-      <h2 className="text-sm font-semibold text-gray-700">ステータス・対応記録</h2>
+      <h2 className="text-base font-semibold text-gray-700">ステータス・対応記録</h2>
 
       <div role="group" aria-labelledby="status-label">
         <span id="status-label" className="block text-sm font-medium text-gray-700 mb-2">ステータス</span>
@@ -169,7 +169,7 @@ export function AdminReportEditor({ id, currentStatus, currentStatusNote, curren
           maxLength={REPORT_LIMITS.statusNote}
           rows={3}
           placeholder="例: 出版社が廃業しており連絡が取れません"
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
         />
       </div>
 

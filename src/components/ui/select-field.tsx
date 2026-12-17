@@ -30,7 +30,7 @@ export function SelectField({
       <select
         {...props}
         className={cn(
-          "appearance-none border border-gray-300 rounded-md pl-3 pr-8 py-1.5 text-sm",
+          "appearance-none border border-gray-300 rounded-md pl-3 pr-8 py-1.5 text-base",
           "focus:outline-none focus:ring-2 focus:ring-blue-500",
           className
         )}

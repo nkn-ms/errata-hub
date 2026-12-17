@@ -58,7 +58,7 @@ export function ErratumUrlAdopter({
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-3">
-      <h2 className="text-sm font-semibold text-gray-700">投稿者が申告した正誤表URL</h2>
+      <h2 className="text-base font-semibold text-gray-700">投稿者が申告した正誤表URL</h2>
 
       <p className="text-xs text-gray-500">
         公開ページには出ていません。内容を確認し、正しければ「この本の正誤表として採用」を押すと、
@@ -69,7 +69,7 @@ export function ErratumUrlAdopter({
         href={reportedUrl}
         target="_blank"
         rel="noopener noreferrer nofollow"
-        className="block text-sm text-blue-700 hover:underline break-all"
+        className="block text-base text-blue-700 hover:underline break-all"
       >
         {reportedUrl}
       </a>
@@ -103,7 +103,7 @@ export function ErratumUrlAdopter({
             <strong>上書きされ、元のURLは操作ログにしか残りません。</strong>
           </p>
           {/* 何が何に変わるのかを、押す前にこの場で見せる（ホストだけでは判断できない） */}
-          <dl className="space-y-2 rounded-md border border-gray-200 px-3 py-2 text-sm">
+          <dl className="space-y-2 rounded-md border border-gray-200 px-3 py-2 text-base">
             <div>
               <dt className="text-xs text-gray-500">現在</dt>
               <dd className="text-gray-800 break-all">{currentBookErratumUrl}</dd>

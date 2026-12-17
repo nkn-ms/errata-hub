@@ -39,7 +39,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
         <p className="mt-1 text-sm text-gray-500">全 {total} 件</p>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
@@ -60,7 +60,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
             )}
             {profiles.map((p) => (
               <tr key={p.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 text-gray-900">{p.email}</td>
+                <td className="px-4 py-3 text-base text-gray-900">{p.email}</td>
                 <td className="px-4 py-3">
                   <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${ROLE_COLORS[p.role]}`}>
                     {ROLE_LABELS[p.role]}

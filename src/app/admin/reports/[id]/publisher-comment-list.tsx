@@ -42,7 +42,7 @@ export function AdminPublisherCommentList({ comments }: Props) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 mb-6">
       <div>
-        <h2 className="text-sm font-semibold text-gray-700">出版社からの回答</h2>
+        <h2 className="text-base font-semibold text-gray-700">出版社からの回答</h2>
         <p className="mt-1 text-xs text-gray-500">
           回答は書いた本人も取り消せません（規約 第8条3項）。ここでの削除は規約 第10条1項に基づく
           モデレーションの措置です。回答を書くには公開ページの投稿詳細を開いてください。
@@ -62,7 +62,7 @@ export function AdminPublisherCommentList({ comments }: Props) {
                   <span className="tabular-nums">{comment.createdAt}</span>
                   <RecordId value={comment.id} />
                 </p>
-                <p className="mt-0.5 text-sm text-gray-800 whitespace-pre-wrap">{comment.body}</p>
+                <p className="mt-0.5 text-base text-gray-800 whitespace-pre-wrap">{comment.body}</p>
               </div>
               <Button
                 type="button"
@@ -94,7 +94,7 @@ export function AdminPublisherCommentList({ comments }: Props) {
                 {target.publisherName}
                 {target.byAdmin && "（運営者が代理で記載）"} {target.createdAt}
               </p>
-              <p className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 whitespace-pre-wrap">
+              <p className="rounded-md border border-gray-200 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap">
                 {target.body}
               </p>
             </>

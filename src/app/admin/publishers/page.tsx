@@ -36,7 +36,7 @@ export default async function AdminPublishersPage({ searchParams }: Props) {
         </Link>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
@@ -58,7 +58,7 @@ export default async function AdminPublishersPage({ searchParams }: Props) {
             )}
             {publishers.map((p) => (
               <tr key={p.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 font-medium text-gray-900">{p.name}</td>
+                <td className="px-4 py-3 text-base font-medium text-gray-900">{p.name}</td>
                 <td className="px-4 py-3 text-gray-600">{p.email ?? "-"}</td>
                 <td className="px-4 py-3 text-gray-500 text-xs font-mono">{p.emailDomain ?? "-"}</td>
                 <td className="px-4 py-3 text-gray-600">{p.bookCount}</td>

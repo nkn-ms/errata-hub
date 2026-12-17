@@ -42,50 +42,50 @@ export default async function AdminReportDetailPage({ params }: { params: Promis
 
       {/* 投稿内容 */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 mb-6">
-        <h2 className="text-sm font-semibold text-gray-700">投稿内容</h2>
-        <dl className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-3 text-sm">
-          <dt className="text-gray-500">種別</dt>
+        <h2 className="text-base font-semibold text-gray-700">投稿内容</h2>
+        <dl className="grid grid-cols-[120px_1fr] items-baseline gap-x-4 gap-y-3 text-base">
+          <dt className="text-sm text-gray-500">種別</dt>
           <dd>{TYPE_LABELS[report.type]}</dd>
 
-          <dt className="text-gray-500">位置</dt>
+          <dt className="text-sm text-gray-500">位置</dt>
           <dd>{locationText}</dd>
 
           {report.locationNote && report.medium === "PAPER" && (
             <>
-              <dt className="text-gray-500">位置備考</dt>
+              <dt className="text-sm text-gray-500">位置備考</dt>
               <dd>{report.locationNote}</dd>
             </>
           )}
 
           {report.wrong && (
             <>
-              <dt className="text-gray-500">誤</dt>
+              <dt className="text-sm text-gray-500">誤</dt>
               <dd className="whitespace-pre-wrap">{report.wrong}</dd>
             </>
           )}
 
           {report.correct && (
             <>
-              <dt className="text-gray-500">正</dt>
+              <dt className="text-sm text-gray-500">正</dt>
               <dd className="whitespace-pre-wrap">{report.correct}</dd>
             </>
           )}
 
           {report.content && (
             <>
-              <dt className="text-gray-500">内容・提案</dt>
+              <dt className="text-sm text-gray-500">内容・提案</dt>
               <dd className="whitespace-pre-wrap">{report.content}</dd>
             </>
           )}
 
           {report.note && (
             <>
-              <dt className="text-gray-500">備考</dt>
+              <dt className="text-sm text-gray-500">備考</dt>
               <dd className="whitespace-pre-wrap">{report.note}</dd>
             </>
           )}
 
-          <dt className="text-gray-500">投稿日</dt>
+          <dt className="text-sm text-gray-500">投稿日</dt>
           <dd>{formatJstDate(report.createdAt)}</dd>
 
         </dl>
@@ -93,25 +93,25 @@ export default async function AdminReportDetailPage({ params }: { params: Promis
 
       {/* 書籍情報 */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-3 mb-6">
-        <h2 className="text-sm font-semibold text-gray-700">書籍情報</h2>
-        <dl className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-3 text-sm">
-          <dt className="text-gray-500">書籍名</dt>
+        <h2 className="text-base font-semibold text-gray-700">書籍情報</h2>
+        <dl className="grid grid-cols-[120px_1fr] items-baseline gap-x-4 gap-y-3 text-base">
+          <dt className="text-sm text-gray-500">書籍名</dt>
           <dd>{report.book.title}</dd>
           {report.book.author && (
             <>
-              <dt className="text-gray-500">著者</dt>
+              <dt className="text-sm text-gray-500">著者</dt>
               <dd>{report.book.author}</dd>
             </>
           )}
           {report.book.publisherName && (
             <>
-              <dt className="text-gray-500">出版社</dt>
+              <dt className="text-sm text-gray-500">出版社</dt>
               <dd>{report.book.publisherName}</dd>
             </>
           )}
           {report.book.isbn && (
             <>
-              <dt className="text-gray-500">ISBN</dt>
+              <dt className="text-sm text-gray-500">ISBN</dt>
               <dd>{report.book.isbn}</dd>
             </>
           )}

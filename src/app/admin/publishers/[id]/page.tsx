@@ -54,7 +54,7 @@ export default async function EditPublisherPage({
               {publisher.members.map((access) => (
                 <tr key={access.accessId} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">
+                    <div className="text-base font-medium text-gray-900">
                       {access.displayName ?? "(表示名なし)"}
                     </div>
                     <div className="text-xs text-gray-500 font-mono">{access.email}</div>
