@@ -106,7 +106,7 @@ const columns: ColumnDef<typeof features, Report>[] = [
       <Link
         href={routes.book(row.original.isbn)}
         // 実データの書籍名は長い。nowrap にすると1行で横幅を食い潰すので折り返させる
-        className="font-medium text-base text-blue-700 hover:underline line-clamp-2 max-w-48"
+        className="font-medium text-base text-blue-700 hover:underline line-clamp-2"
         onClick={(e) => e.stopPropagation()}
       >
         {row.original.bookTitle}
@@ -159,7 +159,7 @@ const columns: ColumnDef<typeof features, Report>[] = [
             tooltipAlign="right"
           />
           {latestComment ? (
-            <div className="text-xs text-gray-600 line-clamp-2 max-w-48">
+            <div className="text-xs text-gray-600 line-clamp-2">
               {publisherCommentLabel(latestComment)}: {latestComment.body}
             </div>
           ) : null}
@@ -180,11 +180,11 @@ const columns: ColumnDef<typeof features, Report>[] = [
         <div className="text-xs text-gray-500 whitespace-nowrap">{row.original.createdAt}</div>
         {/* 退会済みユーザーはプロフィールへのリンクも短縮IDも出さない */}
         {row.original.isWithdrawn ? (
-          <div className="text-xs text-gray-400 truncate max-w-32">{row.original.userName}</div>
+          <div className="text-xs text-gray-400 truncate">{row.original.userName}</div>
         ) : (
           <Link
             href={routes.user(row.original.userId)}
-            className="block text-xs text-gray-600 hover:underline truncate max-w-32"
+            className="block text-xs text-gray-600 hover:underline truncate"
             onClick={(e) => e.stopPropagation()}
           >
             {row.original.userName}
@@ -194,6 +194,18 @@ const columns: ColumnDef<typeof features, Report>[] = [
     ),
   },
 ];
+
+// 列の幅は中身でなく、ここで決める（table-fixed）。既定の自動レイアウトは全行の中身から幅を割り振るので、
+// 出版社の回答が付いた行があるだけでステータスの列が広がり、ほかの列の幅も動いていた。
+// 幅は各列の最長の中身（種別「改善提案」・位置「第12版 第34刷」・ステータス「正誤表に掲載」）に左右の余白を
+// 足した値。書籍名・回答・投稿者名は列の幅で折り返すか切る。指定の無い内容（主役）が残りを全部受け取る。
+const COLUMN_WIDTHS: Record<string, string> = {
+  type: "w-24",
+  bookTitle: "w-48",
+  location: "w-28",
+  status: "w-40",
+  createdAt: "w-32",
+};
 
 export function ReportTable({
   data,
@@ -306,9 +318,9 @@ export function ReportTable({
           ))}
         </div>
 
-        {/* md 以上でも列が多く lg 未満では溢れうるので、横スクロールは残す */}
+        {/* 最小幅（内容の列に 240px 以上を残す値）より狭い画面では、ここで横スクロールになる */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full min-w-[58rem] table-fixed text-left">
             <thead className="bg-gray-50 border-b border-gray-200">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
@@ -318,6 +330,9 @@ export function ReportTable({
                       onClick={header.column.getToggleSortingHandler()}
                       className={cn(
                         "px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide whitespace-nowrap",
+                        COLUMN_WIDTHS[header.column.id],
+                        // 投稿の列は中身（日付・投稿者）が右寄せなので、見出しも揃える
+                        header.column.id === "createdAt" && "text-right",
                         header.column.getCanSort() && "cursor-pointer select-none hover:text-gray-900"
                       )}
                     >
