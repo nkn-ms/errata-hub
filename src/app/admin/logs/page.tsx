@@ -152,7 +152,7 @@ export default async function AdminLogsPage({ searchParams }: Props) {
           name="email"
           defaultValue={email ?? ""}
           placeholder="メールアドレスで絞り込み"
-          className="text-sm border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900 w-64"
+          className="text-base border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900 w-64"
         />
         <Button type="submit">
           絞り込み
@@ -167,7 +167,7 @@ export default async function AdminLogsPage({ searchParams }: Props) {
         )}
       </form>
 
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>

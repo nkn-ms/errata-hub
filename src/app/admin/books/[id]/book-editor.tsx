@@ -135,7 +135,7 @@ export function AdminBookEditor({ book }: { book: Book }) {
   }
 
   const inputClass =
-    "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
+    "w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500";
 
   return (
     <div className="space-y-6">
@@ -222,7 +222,7 @@ export function AdminBookEditor({ book }: { book: Book }) {
       <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-gray-700">OpenBD で書誌を確認</h2>
+            <h2 className="text-base font-semibold text-gray-700">OpenBD で書誌を確認</h2>
             <p className="mt-1 text-xs text-gray-500">
               この ISBN の最新の書誌を OpenBD から取得し、現在の値と差分を比較できます。
             </p>
@@ -260,8 +260,8 @@ export function AdminBookEditor({ book }: { book: Book }) {
                     return (
                       <tr key={key} className={differs ? "bg-amber-50" : ""}>
                         <td className="px-3 py-2 text-gray-700 align-top whitespace-nowrap">{FIELD_LABELS[key]}</td>
-                        <td className="px-3 py-2 text-gray-500 align-top break-all">{cur || <span className="text-gray-300">（未設定）</span>}</td>
-                        <td className={`px-3 py-2 align-top break-all ${differs ? "font-medium text-amber-800" : "text-gray-500"}`}>
+                        <td className="px-3 py-2 text-base text-gray-500 align-top break-all">{cur || <span className="text-gray-300">（未設定）</span>}</td>
+                        <td className={`px-3 py-2 text-base align-top break-all ${differs ? "font-medium text-amber-800" : "text-gray-500"}`}>
                           {next || <span className="text-gray-300">（なし）</span>}
                         </td>
                         <td className="px-3 py-2 text-right align-top">

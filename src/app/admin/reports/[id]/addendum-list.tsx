@@ -47,7 +47,7 @@ export function AdminAddendumList({ addenda }: { addenda: AdminAddendum[] }) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 mb-6">
       <div>
-        <h2 className="text-sm font-semibold text-gray-700">追記</h2>
+        <h2 className="text-base font-semibold text-gray-700">追記</h2>
         <p className="mt-1 text-xs text-gray-500">
           出版社や著者へ連絡した後に投稿者が足したものです。投稿者は自分でも消せません（連絡した内容と
           食い違わないようにするため）。ここでの削除は規約 第10条1項に基づくモデレーションの措置です。
@@ -65,7 +65,7 @@ export function AdminAddendumList({ addenda }: { addenda: AdminAddendum[] }) {
                   <span className="tabular-nums">{addendum.createdAt}</span>
                   <RecordId value={addendum.id} />
                 </p>
-                <p className="mt-0.5 text-sm text-gray-800 whitespace-pre-wrap">{addendum.body}</p>
+                <p className="mt-0.5 text-base text-gray-800 whitespace-pre-wrap">{addendum.body}</p>
                 {/* 添えた画像も出す。本文だけ見て判断すると、画像側の侵害を見落とす */}
                 {addendum.images.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -116,7 +116,7 @@ export function AdminAddendumList({ addenda }: { addenda: AdminAddendum[] }) {
           {target && (
             <>
               <p className="text-xs text-gray-500 tabular-nums">{target.createdAt}</p>
-              <p className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 whitespace-pre-wrap">
+              <p className="rounded-md border border-gray-200 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap">
                 {target.body}
               </p>
               {target.images.length > 0 && (

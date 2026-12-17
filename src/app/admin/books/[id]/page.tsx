@@ -38,7 +38,7 @@ export default async function AdminBookDetailPage({
 
       {unadoptedErratumUrls.size > 0 && (
         <div className="mb-6 bg-white rounded-lg border border-gray-200 p-6 space-y-3">
-          <h2 className="text-sm font-semibold text-gray-700">
+          <h2 className="text-base font-semibold text-gray-700">
             未採用の正誤表URLの申告（{unadoptedErratumUrls.size}件）
           </h2>
           <p className="text-xs text-gray-500">
@@ -47,7 +47,7 @@ export default async function AdminBookDetailPage({
           </p>
           <ul className="space-y-3">
             {[...unadoptedErratumUrls].map(([url, reportId]) => (
-              <li key={url} className="text-sm">
+              <li key={url} className="text-base">
                 <a
                   href={url}
                   target="_blank"
