@@ -204,7 +204,7 @@ export function ReportEditForm({ reportId, book, initialFields, initialImages }:
               <div className="w-12 h-16 bg-gray-200 rounded flex-shrink-0" />
             )}
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-gray-900">{book.title}</div>
+              <div className="text-base font-semibold text-gray-900">{book.title}</div>
               <div className="text-xs text-gray-600 mt-0.5">{book.author}</div>
               <div className="text-xs text-gray-500">{book.publisher}</div>
               <div className="text-xs text-gray-400 mt-0.5">

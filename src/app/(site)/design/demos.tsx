@@ -55,7 +55,7 @@ export function CharCounterDemo() {
         maxLength={max}
         onChange={(e) => setValue(e.target.value)}
         placeholder="32文字まで打つと数字が出ます"
-        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <CharCounter id="demo-counter-count" value={value} max={max} />
     </div>

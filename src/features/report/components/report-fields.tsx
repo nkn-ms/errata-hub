@@ -305,7 +305,7 @@ export function ReportContentFields({ value, onChange }: Props) {
           maxLength={REPORT_LIMITS.title}
           aria-describedby="title-hint title-count"
           placeholder="例: p.58「わたし」→「私」の誤植"
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <CharCounter id="title-count" value={value.title} max={REPORT_LIMITS.title} />
       </div>
@@ -373,7 +373,7 @@ export function ReportContentFields({ value, onChange }: Props) {
               onChange={(e) => onChange({ locationNote: e.target.value })}
               maxLength={REPORT_LIMITS.locationNote}
               placeholder={value.hasMultiplePages ? "例: p.58〜60、または p.70, p.101" : "例: ページ中央の図、p.102にも同様の誤りあり"}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -391,7 +391,7 @@ export function ReportContentFields({ value, onChange }: Props) {
             onChange={(e) => onChange({ ebookLocation: e.target.value })}
             maxLength={REPORT_LIMITS.ebookLocation}
             placeholder="例: 位置No.1234、35%、p.58"
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
       )}
@@ -408,7 +408,7 @@ export function ReportContentFields({ value, onChange }: Props) {
             onChange={(e) => onChange({ locationNote: e.target.value })}
             maxLength={REPORT_LIMITS.locationNote}
             placeholder="例: 第3章「◯◯」の節、サンプルコードzip内のreadme"
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
       )}
@@ -428,7 +428,7 @@ export function ReportContentFields({ value, onChange }: Props) {
               aria-describedby="wrong-count"
               rows={2}
               placeholder="誤りのある文章をそのまま入力してください"
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
             <CharCounter id="wrong-count" value={value.wrong} max={REPORT_LIMITS.wrong} />
           </div>
@@ -458,7 +458,7 @@ export function ReportContentFields({ value, onChange }: Props) {
               aria-describedby="correct-count"
               rows={2}
               placeholder="正しいと思われる内容を入力してください"
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
             {/* 誤と正が同じまま送ると弾かれる（= #133）が、それはここでは知らせない。
                 「コピー → 直す」の途中で必ず通る状態なので、まだ間違っていない人に警告を出すことになる。
@@ -479,7 +479,7 @@ export function ReportContentFields({ value, onChange }: Props) {
             aria-describedby="content-count"
             rows={4}
             placeholder={value.reportType === "OTHER" ? CONTENT_PLACEHOLDER.other : CONTENT_PLACEHOLDER.suggestion}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
           />
           <CharCounter id="content-count" value={value.content} max={REPORT_LIMITS.content} />
         </div>
@@ -495,7 +495,7 @@ export function ReportContentFields({ value, onChange }: Props) {
           aria-describedby="note-count"
           rows={2}
           placeholder="その他補足があれば記載してください"
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
         />
         <CharCounter id="note-count" value={value.note} max={REPORT_LIMITS.note} />
       </div>

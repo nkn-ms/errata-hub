@@ -60,7 +60,7 @@ export function ReportWithdraw({ reportId, title }: { reportId: string; title: s
         <div className="space-y-4 rounded-lg bg-white p-6">
           <h2 className="text-base font-semibold text-gray-900">この投稿を削除します</h2>
           {/* 何を消すのかを名前で見せる（一覧から来て別の投稿を開いている取り違えを防ぐ） */}
-          <p className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800">{title}</p>
+          <p className="rounded-md border border-gray-200 px-3 py-2 text-base text-gray-800">{title}</p>
           <p className="text-sm text-gray-700">
             投稿・添付画像・この投稿に付いた賛同がすべて削除されます。
             <strong>取り消せません。</strong>
