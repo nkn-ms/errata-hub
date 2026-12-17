@@ -26,11 +26,10 @@ test.describe("投稿一覧テーブル（/reports）", () => {
 
     // 位置セルに版が同居している（"第1版 p.1" のような表記）
     await expect(firstRow.getByText(/第\d+版|p\.\d+|位置No/)).toHaveCount(1);
-    // 投稿セルに投稿者が残っている（退会済みはリンクにしないので、リンクか「退会済み」表記のどちらか）
-    const authorShown =
-      (await firstRow.locator('a[href^="/users/"]').count()) > 0 ||
-      (await firstRow.getByText("退会済み").count()) > 0;
-    expect(authorShown).toBe(true);
+    // 投稿セルに投稿者が残っている（リンクにはしない＝行の中に別の行き先を置かない）
+    const author = firstRow.locator("td").last().locator("div > div").last();
+    await expect(author).not.toHaveText("");
+    await expect(firstRow.locator('a[href^="/users/"]')).toHaveCount(0);
   });
 
   test("正誤情報の内容は 誤:/正: の2行で表示される", async ({ page }) => {
@@ -50,8 +49,8 @@ test.describe("投稿一覧テーブル（/reports）", () => {
     await expect(page.getByText(/\d+ 件/)).toBeVisible();
 
     // 投稿者名で検索 → その投稿者の行だけが残る
-    const authorLink = page.locator('tbody a[href^="/users/"]').first();
-    const authorName = (await authorLink.textContent())!.trim();
+    // 投稿者名は「投稿」の列（最終列）の最後の行。リンクにはしていない
+    const authorName = (await page.locator("tbody tr").first().locator("td").last().locator("div > div").last().textContent())!.trim();
     await search.fill(authorName);
     await expect(page.locator("tbody tr")).not.toHaveCount(0);
     for (const row of await page.locator("tbody tr").all()) {
@@ -120,11 +119,11 @@ test.describe("ステータスの説明（ツールチップ）", () => {
 
   test("投稿詳細・書籍ページ・ユーザーページでも同じバッジが使われている", async ({ page }) => {
     await page.goto("/reports");
-    await page.locator("tbody tr").first().locator("td:not(:has(a))").first().click();
+    await page.locator("tbody tr").first().click();
     await page.waitForURL(/\/reports\/[0-9a-f-]{36}$/);
     await expect(page.locator(".group span[aria-hidden]").first()).toBeAttached();
 
-    await page.getByRole("link", { name: "この本の投稿一覧" }).click();
+    await page.getByRole("link", { name: /^この本の投稿をすべて見る/ }).first().click();
     await page.waitForURL(/\/books\/\d{13}$/);
     await expect(page.locator(".group span[aria-hidden]").first()).toBeAttached();
 

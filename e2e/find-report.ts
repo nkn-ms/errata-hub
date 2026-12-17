@@ -21,13 +21,12 @@ export async function searchReports(page: Page, title: string): Promise<Locator>
 
 /**
  * 投稿の概要で検索して詳細ページを開き、投稿 id を返す。
- * 行クリックでの遷移（ReportTable の tr onClick）も同時に検証している。
+ * 行クリックでの遷移（書籍名のリンクを行いっぱいに広げた形）も同時に検証している。
  */
 export async function openReportByTitle(page: Page, title: string): Promise<string> {
   const row = await searchReports(page, title);
-  // リンクを含まないセル（位置など）を押す。書籍名・投稿者はセル内リンクなので、
-  // そこを押すと行クリック（tr onClick）ではなくリンク側の遷移になる
-  await row.locator("td:not(:has(a))").first().click();
+  // 行の左端（種別の列の余白）を押す＝書籍名の外を押しても詳細へ行くことを兼ねて確かめる
+  await row.click({ position: { x: 4, y: 4 } });
   await page.waitForURL(/\/reports\/[^/]+$/);
   return page.url().split("/").pop()!;
 }

@@ -149,7 +149,8 @@ test.describe("画像添付つき投稿（書き込み）", () => {
       await page.goto(`/reports/${reportId}`);
       await expect(page.getByAltText("証拠画像")).toHaveCount(1);
       await expect(page.getByRole("heading", { name: uniqueTitle })).toBeVisible();
-      await expect(page.getByText("誤った文")).toBeVisible();
+      // 投稿そのもの（article）の中で探す。「この本のほかの投稿」にも誤/正が出うるため
+      await expect(page.getByRole("article").getByText("誤った文")).toBeVisible();
 
       // 後片付け: 投稿ごと削除してシードの前提（本Bは投稿0件）に戻す
       await adminPage.goto(`/admin/reports/${reportId}`);

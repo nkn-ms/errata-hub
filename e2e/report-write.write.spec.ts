@@ -205,12 +205,14 @@ test.describe("投稿フォーム（書き込み）", () => {
     // 入力した内容が表示される。投稿 id は URL から取得（後片付けで使う）
     const reportId = await openReportByTitle(page, uniqueTitle);
     await expect(page.getByRole("heading", { name: uniqueTitle })).toBeVisible();
-    await expect(page.getByText("正字コード")).toBeVisible();
-    await expect(page.getByText("文字コード")).toBeVisible();
+    // 投稿そのもの（article）の中で探す。下の「この本のほかの投稿」にも誤/正が出るため
+    const post = page.getByRole("article");
+    await expect(post.getByText("正字コード")).toBeVisible();
+    await expect(post.getByText("文字コード")).toBeVisible();
     // 誤/正は入力どおりに描く＝改行も連続する空白も潰さない（HTML の既定では潰れる）。
     // 潰れると「空白や改行の差の指摘」が画面上は誤と正が同じに見えるので、実際の描画で固定する
-    await expect(page.getByText("正字コード")).toHaveCSS("white-space", "pre-wrap");
-    await expect(page.getByText("文字コード")).toHaveCSS("white-space", "pre-wrap");
+    await expect(post.getByText("正字コード")).toHaveCSS("white-space", "pre-wrap");
+    await expect(post.getByText("文字コード")).toHaveCSS("white-space", "pre-wrap");
 
     // 後片付け: 管理画面の削除ボタンで削除し、本Bを「投稿0件」というシードの前提に戻す。
     // （途中のassert失敗時は残るが、ローカルDBなので seed し直せばよい）

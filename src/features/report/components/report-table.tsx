@@ -19,7 +19,6 @@ import {
   ColumnFiltersState,
 } from "@tanstack/react-table";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { SelectField } from "@/components/ui/select-field";
@@ -103,11 +102,12 @@ const columns: ColumnDef<typeof features, Report>[] = [
     accessorKey: "bookTitle",
     header: "書籍",
     cell: ({ row }) => (
+      // 行全体を投稿詳細へのリンクにする（疑似要素で行いっぱいに広げる。トップの表と同じ形）。
+      // ⚠️ 行の中に別の行き先のリンクを置かない。一番大きい文字が別の所へ行くと、行を押すつもりで
+      //    そちらを押してしまう。書籍ページへは投稿詳細から辿れる（スマホのカードも同じ考え）
       <Link
-        href={routes.book(row.original.isbn)}
-        // 実データの書籍名は長い。nowrap にすると1行で横幅を食い潰すので折り返させる
-        className="font-medium text-base text-blue-700 hover:underline line-clamp-2"
-        onClick={(e) => e.stopPropagation()}
+        href={routes.report(row.original.id)}
+        className="font-medium text-base text-gray-900 hover:underline line-clamp-2 after:absolute after:inset-0 after:content-['']"
       >
         {row.original.bookTitle}
       </Link>
@@ -178,18 +178,10 @@ const columns: ColumnDef<typeof features, Report>[] = [
           <div className="text-xs text-gray-600 whitespace-nowrap">👍 {row.original.upvoteCount}</div>
         )}
         <div className="text-xs text-gray-500 whitespace-nowrap">{row.original.createdAt}</div>
-        {/* 退会済みユーザーはプロフィールへのリンクも短縮IDも出さない */}
-        {row.original.isWithdrawn ? (
-          <div className="text-xs text-gray-400 truncate">{row.original.userName}</div>
-        ) : (
-          <Link
-            href={routes.user(row.original.userId)}
-            className="block text-xs text-gray-600 hover:underline truncate"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {row.original.userName}
-          </Link>
-        )}
+        {/* 投稿者のページへは投稿詳細の投稿者名から辿る（行の中に別の行き先を置かない） */}
+        <div className={cn("text-xs truncate", row.original.isWithdrawn ? "text-gray-400" : "text-gray-600")}>
+          {row.original.userName}
+        </div>
       </div>
     ),
   },
@@ -227,7 +219,6 @@ export function ReportTable({
   // メモ化すると stale UI になる）ため、このコンポーネントだけ最適化対象から外す。
   "use no memo";
 
-  const router = useRouter();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(() =>
     [
@@ -346,11 +337,7 @@ export function ReportTable({
             </thead>
             <tbody className="divide-y divide-gray-100">
               {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="hover:bg-blue-50 cursor-pointer transition-colors"
-                  onClick={() => router.push(routes.report(row.original.id))}
-                >
+                <tr key={row.id} className="relative hover:bg-blue-50 transition-colors">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

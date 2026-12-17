@@ -317,9 +317,10 @@ test.describe("追記（出版社へ連絡した後）", () => {
 
       await confirmAddendum(page);
       await expect(page.getByText(first)).toBeVisible();
-      // 本文は元のまま（追記は足すだけで上書きしない）
-      await expect(page.getByText("正字コード")).toBeVisible();
-      await expect(page.getByText("文字コード")).toBeVisible();
+      // 本文は元のまま（追記は足すだけで上書きしない）。投稿そのもの（article）の中で探す
+      // ＝下の「この本のほかの投稿」にも同じ誤/正が出うるため
+      await expect(page.getByRole("article").getByText("正字コード")).toBeVisible();
+      await expect(page.getByRole("article").getByText("文字コード")).toBeVisible();
 
       // 2件目を足しても1件目は残る（＝列1本ではなくテーブルにした理由）
       await page.getByLabel("追記する").fill(second);

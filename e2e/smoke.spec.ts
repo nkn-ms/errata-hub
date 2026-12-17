@@ -142,27 +142,32 @@ test.describe("投稿一覧ページ（/reports）", () => {
     const rows = page.locator("tbody tr");
     test.skip((await rows.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
 
-    // リンクを含まないセル（位置など）を選ぶ。リンクの上を押すとそちらの遷移になるため、
-    // 行クリック（router.push）を試すにはリンクの無いセルが要る
-    await rows.first().locator("td:not(:has(a))").first().click();
+    // 行の左端（種別の列の余白）を押す。書籍名のリンクを行いっぱいに広げてあるので、
+    // 書籍名の外を押しても投稿詳細へ行くことを確かめる
+    await rows.first().click({ position: { x: 4, y: 4 } });
     await expect(page).toHaveURL(/\/reports\/[^/]+$/);
   });
 
-  test("書籍名リンクから書籍ページ /books/[isbn] に遷移する", async ({ page }) => {
+  test("一覧の書籍名は投稿詳細へ行き、書籍ページへは投稿詳細のリンクから辿る", async ({ page }) => {
     await page.goto("/reports");
     await expect(page.getByText(/\d+ 件/)).toBeVisible();
-    const bookLinks = page.locator('tbody a[href^="/books/"]');
-    test.skip((await bookLinks.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
+    const rows = page.locator("tbody tr");
+    test.skip((await rows.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
 
-    await bookLinks.first().click();
+    // 行の中に別の行き先のリンクを置かない＝表の中に書籍ページへのリンクは無い
+    await expect(page.locator('tbody a[href^="/books/"]')).toHaveCount(0);
+    await rows.first().locator("td").nth(1).getByRole("link").click();
+    await expect(page).toHaveURL(/\/reports\/[^/]+$/);
+
+    await page.getByRole("link", { name: /^この本の投稿をすべて見る（全\d+件）$/ }).first().click();
     // 書籍 URL は UUID ではなく ISBN-13。公開後に変えられない URL を自然キーに固定する担保
     await expect(page).toHaveURL(/\/books\/97\d{11}$/);
   });
 
   test("?q= が初期検索語として反映される", async ({ page }) => {
     await page.goto("/reports");
-    const bookLinks = page.locator('tbody a[href^="/books/"]');
-    test.skip((await bookLinks.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
+    await expect(page.getByText(/\d+ 件/)).toBeVisible();
+    test.skip((await page.locator("tbody tr").count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
     // トップの検索ボックス相当。URL の q が検索入力に入り、テーブルが絞り込まれる。
     await page.goto("/reports?q=TCP");
     await expect(page.getByPlaceholder("書籍名・投稿内容で検索...")).toHaveValue("TCP");
@@ -171,21 +176,20 @@ test.describe("投稿一覧ページ（/reports）", () => {
   test("書影が無い本でも、書籍ページ・投稿詳細に「表紙なし」のプレースホルダが出る", async ({ page }) => {
     await page.goto("/reports");
     await expect(page.getByText(/\d+ 件/)).toBeVisible();
-    const bookLinks = page.locator('tbody a[href^="/books/"]');
-    test.skip((await bookLinks.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
+    const rows = page.locator("tbody tr");
+    test.skip((await rows.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
 
     // 書影が無い本は珍しくない（外部の書誌データに元から無い）。要素ごと省くと空白になり
     // 「壊れている／読み込み中」に見えるので、本アイコンの箱を出す。装飾なので aria-hidden。
     // シードの2冊はどちらも書影なし（＝この検査は常に本番の分岐を通る）
     const placeholder = page.locator("svg.lucide-book-marked");
 
-    await bookLinks.first().click();
-    await expect(page).toHaveURL(/\/books\/97\d{11}$/);
+    await rows.first().click();
+    await expect(page).toHaveURL(/\/reports\/[^/]+$/);
     await expect(placeholder).toHaveCount(1);
 
-    await page.goBack();
-    await page.locator("tbody tr").first().locator("td:not(:has(a))").first().click();
-    await expect(page).toHaveURL(/\/reports\/[^/]+$/);
+    await page.getByRole("link", { name: /^この本の投稿をすべて見る/ }).first().click();
+    await expect(page).toHaveURL(/\/books\/97\d{11}$/);
     await expect(placeholder).toHaveCount(1);
   });
 
@@ -204,7 +208,7 @@ test.describe("投稿一覧ページ（/reports）", () => {
 
     // 一覧はスマホ幅だとカードに変わる（表の行が無い）ので、遷移は PC 幅のまま行い、
     // 投稿詳細に着いてから幅を狭める
-    await rows.first().locator("td:not(:has(a))").first().click();
+    await rows.first().click();
     await expect(page).toHaveURL(/\/reports\/[^/]+$/);
     await page.setViewportSize({ width: 375, height: 800 });
 
@@ -227,10 +231,14 @@ test.describe("投稿一覧ページ（/reports）", () => {
 
   test("非正規な ISBN の書籍 URL は正規の ISBN-13 へ寄せられる", async ({ page }) => {
     await page.goto("/reports");
-    const bookLinks = page.locator('tbody a[href^="/books/"]');
-    test.skip((await bookLinks.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
+    await expect(page.getByText(/\d+ 件/)).toBeVisible();
+    const rows = page.locator("tbody tr");
+    test.skip((await rows.count()) === 0, "投稿データが0件のためスキップ（一覧が空）");
+    await rows.first().click();
+    await expect(page).toHaveURL(/\/reports\/[^/]+$/);
 
-    const canonical = (await bookLinks.first().getAttribute("href"))!;
+    const bookLink = page.getByRole("link", { name: /^この本の投稿をすべて見る/ }).first();
+    const canonical = (await bookLink.getAttribute("href"))!;
     // 同じ本をハイフン入りで指しても、1冊=1 URL になるよう正規形へリダイレクトされる
     const hyphenated = canonical.replace(/^\/books\/(\d{3})(\d)(\d{4})(\d{4})(\d)$/, "/books/$1-$2-$3-$4-$5");
     expect(hyphenated).not.toBe(canonical);
