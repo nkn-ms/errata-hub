@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { findReportById, hasUpvoted } from "@/features/report/db/reports";
+import { findReportById, findReportsByIsbn, hasUpvoted } from "@/features/report/db/reports";
 import { TYPE_LABELS, TYPE_COLORS, UPVOTE_HINTS } from "@/features/report/constants/report-labels";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -21,6 +21,8 @@ import {
 import { formatJstDateTime } from "@/utils/format";
 import { CtaLink } from "@/components/ui/cta-link";
 import { ExternalLinkMark } from "@/components/ui/external-link-mark";
+import { ErrataSummary, getEditionLocationLabel, Badge } from "@/features/report/components/report-card";
+import { cn } from "@/utils/cn";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -49,6 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// 下部に並べる「この本のほかの投稿」の件数。全件は書籍ページで見る
+const OTHER_REPORTS_SHOWN = 3;
+
 export default async function ReportDetailPage({ params }: Props) {
   const { id } = await params;
 
@@ -58,7 +63,13 @@ export default async function ReportDetailPage({ params }: Props) {
 
   // 賛同ボタンの初期状態: 閲覧者の立場（未ログイン/投稿者本人/他ユーザー）と賛同済みか
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: { user } }, bookReports] = await Promise.all([
+    supabase.auth.getUser(),
+    // 件数は書籍ページの一覧と同じ数え方にする（リンクに「全N件」と出すため。自分も含む）
+    findReportsByIsbn(report.isbn),
+  ]);
+  const otherReports = bookReports.filter((r) => r.id !== report.id).slice(0, OTHER_REPORTS_SHOWN);
+  const bookReportsLinkLabel = `この本の投稿をすべて見る（全${bookReports.length}件）`;
   const viewer = getViewerRole(user?.id, report.userId);
   const upvoted = user ? await hasUpvoted(report.id, user.id) : false;
   // 出版社として回答できるかは閲覧者ごとに変わる。⚠️ ここで通しても書けるとは限らない
@@ -83,7 +94,9 @@ export default async function ReportDetailPage({ params }: Props) {
         </span>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-6">
+      {/* 投稿そのもの。下の「この本のほかの投稿」と区別できるよう、見出しに紐づいた article にする
+          （同じ本の投稿は誤/正が似ることがあり、ページ全体で文字を探すと別の投稿に当たる） */}
+      <article aria-labelledby="report-title" className="bg-white rounded-lg border border-gray-200 p-6 space-y-6">
         {/* 概要とバッジ */}
         <div>
           <div className="flex items-start justify-between gap-3 mb-2">
@@ -103,7 +116,7 @@ export default async function ReportDetailPage({ params }: Props) {
               </Link>
             )}
           </div>
-          <h1 className="text-xl font-bold text-gray-900">{report.title}</h1>
+          <h1 id="report-title" className="text-xl font-bold text-gray-900">{report.title}</h1>
           <p className="mt-1 text-sm text-gray-500">
             {report.isWithdrawn ? (
               <span className="text-gray-400">{report.userName}</span>
@@ -139,6 +152,12 @@ export default async function ReportDetailPage({ params }: Props) {
                 ISBN: <span className="font-mono">{report.isbn}</span>
               </p>
             )}
+            {/* 書籍名と同じ行き先だが、何が見られるかをリンクの文字で示す（書籍名を押す人のためにそちらも残す） */}
+            <div className="mt-2">
+              <Link href={routes.book(report.isbn)} className="text-base text-blue-700 hover:underline">
+                {bookReportsLinkLabel}
+              </Link>
+            </div>
             {report.erratumUrl && (
               <div className="mt-2">
                 <a
@@ -318,16 +337,47 @@ export default async function ReportDetailPage({ params }: Props) {
           <span className="text-xs text-gray-500">{UPVOTE_HINTS[report.type]}</span>
         </div>
 
-      </div>
+      </article>
 
-      <div className="mt-4 flex items-center justify-between">
+      {/* 同じ本のほかの投稿。投稿を読み終えた人が「自分の本の誤りはほかにもあるか」へ進む入口。
+          一覧の行は投稿詳細へしか行かないので、本単位で見る導線はここ（と上の書籍情報）が持つ */}
+      {otherReports.length > 0 && (
+        <section aria-labelledby="other-reports-heading" className="mt-6">
+          <h2 id="other-reports-heading" className="mb-2 text-base font-semibold text-gray-900">
+            この本のほかの投稿
+          </h2>
+          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+            {otherReports.map((other) => (
+              <li key={other.id}>
+                <Link
+                  href={routes.report(other.id)}
+                  className="flex items-start gap-3 px-4 py-3 hover:bg-blue-50 transition-colors"
+                >
+                  <Badge
+                    label={TYPE_LABELS[other.type]}
+                    className={cn(TYPE_COLORS[other.type], "mt-0.5 shrink-0 whitespace-nowrap")}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <ErrataSummary report={other} />
+                  </div>
+                  <span className="shrink-0 text-xs text-gray-500 tabular-nums">
+                    {getEditionLocationLabel(other)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2">
+            <Link href={routes.book(report.isbn)} className="text-base text-blue-700 hover:underline">
+              {bookReportsLinkLabel}
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <div className="mt-6 flex items-center justify-between">
         <Link href={routes.home} className="text-sm text-gray-500 hover:text-gray-700">← 一覧へ戻る</Link>
-        <div className="flex items-center gap-3">
-          <Link href={routes.book(report.isbn)} className="text-sm text-blue-600 hover:underline">
-            この本の投稿一覧
-          </Link>
-          <CtaLink href={routes.submitForBook(report.isbn)}>この本に投稿する</CtaLink>
-        </div>
+        <CtaLink href={routes.submitForBook(report.isbn)}>この本に投稿する</CtaLink>
       </div>
       </>
   );

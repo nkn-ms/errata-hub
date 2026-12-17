@@ -50,7 +50,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       let findings = await findLowContrastText(page);
       expect(findings, `投稿詳細:\n${formatFindings(findings)}`).toEqual([]);
 
-      await page.getByRole("link", { name: "この本の投稿一覧" }).click();
+      await page.getByRole("link", { name: /^この本の投稿をすべて見る/ }).first().click();
       await page.waitForURL(/\/books\/\d{13}$/);
 
       findings = await findLowContrastText(page);

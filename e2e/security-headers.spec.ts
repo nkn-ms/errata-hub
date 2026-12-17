@@ -95,7 +95,7 @@ test.describe("セキュリティヘッダ", () => {
     let found = await violations();
     expect(found, `投稿詳細:\n${formatViolations(found)}`).toEqual([]);
 
-    await page.getByRole("link", { name: "この本の投稿一覧" }).click();
+    await page.getByRole("link", { name: /^この本の投稿をすべて見る/ }).first().click();
     await page.waitForURL(/\/books\/\d{13}$/);
     found = await violations();
     expect(found, `書籍詳細:\n${formatViolations(found)}`).toEqual([]);

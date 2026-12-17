@@ -122,7 +122,7 @@ test.describe("ステータス運用（管理者）", () => {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     // ⚠️ 完全一致で指す（投稿の概要にも「却下」が入るので、部分一致だと3つに当たる）
     await expect(page.getByText("却下", { exact: true })).toBeVisible();
-    await expect(page.getByText(THROWAWAY_WRONG)).toBeVisible(); // 本文も伏せない
+    await expect(page.getByRole("article").getByText(THROWAWAY_WRONG)).toBeVisible(); // 本文も伏せない
 
     // 検索結果にはステータスが出ず「誤/正」だけが並ぶので、検索エンジンには載せない
     await expect(robotsMeta).toHaveAttribute("content", /noindex/);
