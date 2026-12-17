@@ -35,7 +35,7 @@ export function AccountSetupForm({
           maxLength={PROFILE_LIMITS.displayName}
           defaultValue={currentDisplayName ?? ""}
           aria-describedby="displayName-help"
-          className="w-full text-sm border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full text-base border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <p id="displayName-help" className="mt-1 text-xs text-gray-500">
           空欄のままにすると「匿名」と表示されます。あとからアカウント設定でいつでも変えられます（それまでの投稿にも反映されます）。
