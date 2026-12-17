@@ -310,7 +310,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
               onCompositionEnd={handleCompositionEnd}
               onFocus={() => results.length > 0 && setOpen(true)}
               placeholder="書籍名・著者名で検索..."
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 pr-8"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 pr-8"
             />
             {query && (
               <button
@@ -356,7 +356,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
                       <div className="w-8 h-11 bg-gray-200 flex-shrink-0 rounded" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-gray-900 line-clamp-1">{book.title}</div>
+                      <div className="text-base font-medium text-gray-900 line-clamp-1">{book.title}</div>
                       <div className="text-xs text-gray-500 line-clamp-1">{book.author}</div>
                       <div className="text-xs text-gray-400">{book.publisher}</div>
                     </div>
@@ -396,7 +396,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
                 <div className="w-12 h-16 bg-gray-200 rounded flex-shrink-0" />
               )}
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-gray-900">{selected.title}</div>
+                <div className="text-base font-semibold text-gray-900">{selected.title}</div>
                 <div className="text-xs text-gray-600 mt-0.5">{selected.author}</div>
                 <div className="text-xs text-gray-500">{selected.publisher}</div>
                 {selected.isbn && (
@@ -425,7 +425,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
               onChange={(e) => setIsbnQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleIsbnSearch()}
               placeholder="例: 9784873116860"
-              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <Button
               type="button"
@@ -448,7 +448,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
                 <div className="w-12 h-16 bg-gray-200 rounded flex-shrink-0" />
               )}
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-gray-900">{selected.title}</div>
+                <div className="text-base font-semibold text-gray-900">{selected.title}</div>
                 <div className="text-xs text-gray-600 mt-0.5">{selected.author}</div>
                 <div className="text-xs text-gray-500">{selected.publisher}</div>
                 {selected.isbn && (

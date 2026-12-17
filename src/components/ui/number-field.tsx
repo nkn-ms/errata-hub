@@ -75,7 +75,7 @@ export function NumberField({
         }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="w-full border border-gray-300 rounded-md pl-3 pr-7 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full border border-gray-300 rounded-md pl-3 pr-7 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <div className="absolute inset-y-px right-px flex w-6 flex-col divide-y divide-gray-200 overflow-hidden rounded-r-md border-l border-gray-200">
         <StepButton label="1増やす" onClick={() => step(1)}>

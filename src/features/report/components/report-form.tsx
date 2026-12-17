@@ -75,7 +75,7 @@ function SummaryRow({ label, children }: { label: string; children: ReactNode })
   return (
     <div className="flex flex-col gap-0.5 border-t border-gray-100 py-2 first:border-t-0 first:pt-0 sm:flex-row sm:gap-4">
       <dt className="flex-shrink-0 text-sm text-gray-500 sm:w-32">{label}</dt>
-      <dd className="min-w-0 flex-1 text-sm text-gray-900 whitespace-pre-wrap break-words tabular-nums">
+      <dd className="min-w-0 flex-1 text-base text-gray-900 whitespace-pre-wrap break-words tabular-nums">
         {children}
       </dd>
     </div>
@@ -326,10 +326,10 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
           <dl>
             <SummaryRow label="書籍">
               <span className="font-medium">{pending.book.title}</span>
-              <span className="block text-gray-500">
+              <span className="block text-sm text-gray-500">
                 {[pending.book.author, pending.book.publisher].filter(Boolean).join(" / ")}
               </span>
-              <span className="block text-gray-500">
+              <span className="block text-sm text-gray-500">
                 ISBN: <span className="font-mono">{pending.book.isbn}</span>
               </span>
             </SummaryRow>
@@ -401,7 +401,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
                 投稿した後に変えても過去の投稿に反映されるので、先に変えに行く必要は無い */}
             <SummaryRow label="投稿者名">
               {authorName}
-              <span className="block text-gray-500">
+              <span className="block text-sm text-gray-500">
                 名前はアカウント設定でいつでも変えられます（投稿した後でも、過去の投稿に反映されます）。
               </span>
             </SummaryRow>
@@ -457,7 +457,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
                   <div className="w-12 h-16 bg-gray-200 rounded flex-shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-gray-900">{book.title}</div>
+                  <div className="text-base font-semibold text-gray-900">{book.title}</div>
                   <div className="text-xs text-gray-600 mt-0.5">{book.author}</div>
                   <div className="text-xs text-gray-500">{book.publisher}</div>
                   {book.isbn && (
@@ -536,7 +536,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
               onChange={(e) => setReportedErratumUrl(e.target.value)}
               maxLength={REPORT_LIMITS.reportedErratumUrl}
               placeholder="https://..."
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         )}
