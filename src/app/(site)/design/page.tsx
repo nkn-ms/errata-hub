@@ -54,8 +54,8 @@ const TYPE_SCALE: { className: string; token: string; px: string; role: string }
   { className: "text-2xl font-bold", token: "text-2xl", px: "24px", role: "一覧・案内・フォームの見出し" },
   { className: "text-xl font-bold", token: "text-xl", px: "20px", role: "詳細ページ・管理画面・結果画面の見出し" },
   { className: "text-lg font-semibold", token: "text-lg", px: "18px", role: "節の見出し" },
-  { className: "text-base font-semibold", token: "text-base", px: "16px", role: "カード・フォームの小見出し" },
-  { className: "text-sm", token: "text-sm", px: "14px", role: "本文・入力欄・ボタン" },
+  { className: "text-base font-semibold", token: "text-base", px: "16px", role: "本文・入力欄・カードの小見出し" },
+  { className: "text-sm", token: "text-sm", px: "14px", role: "ラベル・ボタン・補足の説明" },
   { className: "text-xs", token: "text-xs", px: "12px", role: "補助（日付・短縮 ID・注記）" },
 ];
 
@@ -74,8 +74,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function Item({ name, note, children }: { name: string; note?: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-5">
-      <h3 className="text-sm font-semibold text-gray-900">{name}</h3>
-      {note && <p className="mt-1 text-sm text-gray-600">{note}</p>}
+      <h3 className="text-base font-semibold text-gray-900">{name}</h3>
+      {note && <p className="mt-1 text-base text-gray-600">{note}</p>}
       <div className="mt-4">{children}</div>
     </div>
   );
@@ -87,7 +87,7 @@ export default function DesignPage() {
       <Breadcrumbs items={[{ label: "デザインシステム" }]} />
 
       <h1 className="text-2xl font-bold text-gray-900">デザインシステム</h1>
-      <p className="mt-2 text-sm text-gray-600">
+      <p className="mt-2 text-base text-gray-600">
         このサイトで使っている色・文字・UI 部品を、実際の画面で動いているものそのまま並べています。
         それぞれ、その形にした理由を添えました。どの技術を選んだかは
         <Link href={routes.tech} className="mx-1 text-blue-600 hover:underline">
@@ -100,7 +100,7 @@ export default function DesignPage() {
         <Section id="color" title="色">
           <div className="rounded-lg border border-gray-200 bg-white p-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-gray-900">グレーの階調</h3>
+              <h3 className="text-base font-semibold text-gray-900">グレーの階調</h3>
               <ThemeToggle />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -118,7 +118,7 @@ export default function DesignPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-base text-gray-600">
               右上のボタンは「OS の設定に合わせる・ライト・ダーク」の3つを順に回ります。
               選択は保存され、次に開いたときも維持されます。最初の描画より前にテーマを確定させているので、
               読み込みの途中で一瞬ライトが見えることはありません。
@@ -129,9 +129,9 @@ export default function DesignPage() {
             name="既定値を変えたのは gray-400 だけ"
             note="ライトのグレーで、ほかの段はすべて Tailwind の既定値のままです。"
           >
-            <div className="space-y-3 text-sm text-gray-700">
+            <div className="space-y-3 text-base text-gray-700">
               <p>
-                既定の <code className="text-xs">gray-400</code> は白地で <strong>2.60:1</strong>{" "}
+                既定の <code className="text-sm">gray-400</code> は白地で <strong>2.60:1</strong>{" "}
                 しかなく、これを当てていた補助文字（投稿日・短縮 ID・ISBN・注記）が WCAG AA の 4.5:1
                 を割っていました。文字はどれも 12px なので、大きい文字の緩和（3:1）も使えません。
               </p>
@@ -151,12 +151,12 @@ export default function DesignPage() {
           </Item>
 
           <Item name="色を付けた文字の下限" note="背景しだいで基準を割るので、色ごとに使ってよい下限を決めています。">
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-base">
               <li className="text-red-700">赤は red-700 まで（red-600 は白地では通るが、赤い帯の上で割る）</li>
               <li className="text-green-700">緑は green-700 まで</li>
               <li className="text-blue-600">青は blue-600 まで（リンクとして最も薄くできる段）</li>
             </ul>
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-base text-gray-600">
               エラー文言のように、操作しなければ画面に出ない文字もあります。
               こうした色は、状態を切り替えるテストの中で測っています。ページを開いて眺めるだけでは見つかりません。
             </p>
@@ -179,20 +179,20 @@ export default function DesignPage() {
                   <code className="text-xs text-gray-500">
                     {t.token}（{t.px}）
                   </code>
-                  <span className="text-sm text-gray-700">{t.role}</span>
+                  <span className="text-base text-gray-700">{t.role}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-gray-600">
-              本文は 14px、補助的な文字は 12px です。12px は 4.5:1 を満たす色でしか使えないため、
+            <p className="mt-4 text-base text-gray-600">
+              本文と入力欄は 16px、ラベルやボタンは 14px、注記は 12px です。12px は 4.5:1 を満たす色でしか使えないため、
               このサイズに使えるグレーは上で決めた下限（gray-400 = 500 相当）までに限られます。
-              段の間は太さ（<code className="text-xs">font-semibold</code> /{" "}
-              <code className="text-xs">font-bold</code>）で差を付け、段そのものは増やしていません。
+              段の間は太さ（<code className="text-sm">font-semibold</code> /{" "}
+              <code className="text-sm">font-bold</code>）で差を付け、段そのものは増やしていません。
             </p>
           </Item>
 
           <Item name="書体" note="欧文は Geist、日本語は OS のゴシックに落とします。">
-            <div className="space-y-2 text-sm text-gray-700">
+            <div className="space-y-2 text-base text-gray-700">
               <p>
                 日本語の Web フォントは軽いものでも数百 KB あり、
                 <strong>読み込み終わるまで文字が入れ替わる</strong>代償の方が大きいと判断しました。
@@ -221,28 +221,28 @@ export default function DesignPage() {
                   <Button type="button" variant={b.variant} disabled>
                     {b.label}
                   </Button>
-                  <span className="text-sm text-gray-700">{b.use}</span>
+                  <span className="text-base text-gray-700">{b.use}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-base text-gray-600">
               右側は押せない状態です。色を薄くするだけでなく、カーソルの形も変えています。
             </p>
           </Item>
 
           <Item name="主導線のリンク" note="青い塗りは「移動する」、黒い塗りは「ここで何かが起きる」。">
             <CtaLink href={routes.submit}>投稿する</CtaLink>
-            <p className="mt-3 text-sm text-gray-600">
-              見た目はボタンでも、実体は <code className="text-xs">&lt;a&gt;</code> のままにしています。
+            <p className="mt-3 text-base text-gray-600">
+              見た目はボタンでも、実体は <code className="text-sm">&lt;a&gt;</code> のままにしています。
               新しいタブで開く・URL をコピーする・カーソルを乗せて遷移先を確かめるといったブラウザ標準の動作が
               そのまま使え、読み上げにも「リンク」として伝わるためです。
-              <code className="text-xs">&lt;button&gt;</code> にして JavaScript で移動させると、これらは全部失われます。
+              <code className="text-sm">&lt;button&gt;</code> にして JavaScript で移動させると、これらは全部失われます。
             </p>
           </Item>
         </Section>
 
         <Section id="form" title="フォームの部品">
-          <p className="text-sm text-gray-700">
+          <p className="text-base text-gray-700">
             投稿・編集・追記・削除・出版社からの回答という5つのフォームが、同じ部品を共有しています。
             うち投稿と編集は入力欄の並びがそのまま同じなので、共有しているのは見た目だけではありません。
             <strong>入力の検証と、送信用の値への変換</strong>まで同じ関数を通します。
@@ -253,7 +253,7 @@ export default function DesignPage() {
             note="最初の1件で打ち切らず、全部集めて画面の並び順に出します。"
           >
             <ErrorPanelDemo />
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-base text-gray-600">
               画面の並び順に出すのは、上から順に直していけるようにするためです。
               検証の都合で順番が飛ぶと、読み手が直す順序を組み立て直すことになります。
               実際のフォームでは各項目が該当の入力欄へのリンクになっています（この見本は表示だけです）。
@@ -262,7 +262,7 @@ export default function DesignPage() {
 
           <Item name="文字数のカウンター" note="上限の8割に達してから出します。">
             <CharCounterDemo />
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-base text-gray-600">
               最初から数字を見せると、上限そのものが目安になって「そこまで書いてよい」と読めてしまいます。
               上限に近づいたときだけ出せば、警告としてだけ働きます（GOV.UK Design System の
               Character count が同じ理由で threshold を持っています）。
@@ -271,14 +271,14 @@ export default function DesignPage() {
 
           <Item name="数値の入力欄" note="type=&quot;number&quot; を使わず自前で作っています。">
             <NumberFieldDemo />
-            <p className="mt-3 text-sm text-gray-600">
-              <code className="text-xs">type=&quot;number&quot;</code>{" "}
+            <p className="mt-3 text-base text-gray-600">
+              <code className="text-sm">type=&quot;number&quot;</code>{" "}
               は不正な値が入ると、読み出せる値が<strong>空文字になります</strong>。
               全角で「１４１」と打たれても、半角に直す対象そのものが取れません。
               日本語入力の確定を合図にして直す方法もありますが、貼り付けではその合図が来ません。
               実際に本番で、全角のまま「数字を入力してください」で止まる投稿が発生しています。
             </p>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-base text-gray-600">
               文字として受け取り、欄から離れた時点で半角へ直す形にしました。
               失われる ▲▼ と上下キーでの増減は自前で補い、
               代わりにホイールで値が勝手に変わる誤操作は起きなくなっています。
@@ -286,13 +286,13 @@ export default function DesignPage() {
           </Item>
           <Item name="選択欄" note="矢印だけ自前にしています。">
             <SelectFieldDemo />
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-base text-gray-600">
               ブラウザが標準で描く矢印は<strong>枠の右端に貼り付き、文字との間が空きます</strong>。
               位置も形も CSS からは動かせないうえ、幅は最も長い選択肢で決まるので、
               短い選択肢を選んでいるときほど間延びして見えます。標準の矢印を消し、
               同じアイコン集の矢印を重ねて位置を揃えました。
             </p>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-base text-gray-600">
               重ねた矢印はクリックを受け取らないようにしてあります。そうしないと、
               <strong>矢印の上を押したときだけ開かない</strong>という、見た目では分からない壊れ方をします。
             </p>
@@ -306,7 +306,7 @@ export default function DesignPage() {
                 <StatusBadge key={status} status={status} />
               ))}
             </div>
-            <div className="mt-3 space-y-2 text-sm text-gray-600">
+            <div className="mt-3 space-y-2 text-base text-gray-600">
               <p>
                 <strong>運営が実際にできること以上を約束する語は使わない</strong>
                 ことを原則にしています。「対応中」のように、進んでいるように見えて中身の無いラベルは置きません。
@@ -323,7 +323,7 @@ export default function DesignPage() {
             note="ヘッドレスのテーブルライブラリを使い、HTML と CSS は自前で書いています。"
           >
             <ReportTable data={SAMPLE_REPORTS} />
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-base text-gray-600">
               並べ替え・絞り込み・ページ送りの計算だけを借り、マークアップは自分で持っています。
               画面幅が狭いときは、同じデータを次のカードに切り替えて出します。
             </p>
@@ -333,7 +333,7 @@ export default function DesignPage() {
             <div className="max-w-md">
               <ReportCard report={SAMPLE_REPORT} />
             </div>
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-base text-gray-600">
               6つの列をそのまま縮めると、どの列も等しく読みにくくなります。
               カードでは「どの本の・どこが・どう間違っているか」の順に積み直し、
               書影（サムネイル）と誤/正を主役に置きました。表紙の無い本はアイコンに置き換えます
@@ -344,7 +344,7 @@ export default function DesignPage() {
         </Section>
       </div>
 
-      <p className="mt-10 text-sm text-gray-600">
+      <p className="mt-10 text-base text-gray-600">
         ここに書いた判断は、それぞれの実装のコメントに理由まで残しています。
         <a
           href={site.repoUrl}

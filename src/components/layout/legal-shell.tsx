@@ -15,7 +15,7 @@ export function LegalShell({
   return (
     <>
       <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-      <div className="mt-6 space-y-8 text-sm leading-relaxed text-gray-700">{children}</div>
+      <div className="mt-6 space-y-8 text-base leading-relaxed text-gray-700">{children}</div>
     </>
   );
 }

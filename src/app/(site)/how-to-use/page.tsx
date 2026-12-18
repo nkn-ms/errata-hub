@@ -94,8 +94,8 @@ export default function HowToUsePage() {
                   {i + 1}
                 </span>
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900">{step.title}</h3>
-                  <p className="mt-0.5 text-sm text-gray-600">{step.body}</p>
+                  <h3 className="text-base font-semibold text-gray-900">{step.title}</h3>
+                  <p className="mt-0.5 text-base text-gray-600">{step.body}</p>
                 </div>
               </li>
             ))}
@@ -108,8 +108,8 @@ export default function HowToUsePage() {
           <div className="space-y-3">
             {TYPES.map((t) => (
               <div key={t.name} className="bg-white rounded-lg border border-gray-200 p-4">
-                <h3 className="text-sm font-semibold text-gray-900">{t.name}</h3>
-                <p className="mt-0.5 text-sm text-gray-600">{t.desc}</p>
+                <h3 className="text-base font-semibold text-gray-900">{t.name}</h3>
+                <p className="mt-0.5 text-base text-gray-600">{t.desc}</p>
               </div>
             ))}
           </div>
@@ -118,7 +118,7 @@ export default function HowToUsePage() {
         {/* ステータスの意味 */}
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2">ステータスの意味</h2>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-base text-gray-500 mb-4">
             投稿は運営者と出版社・著者のやり取りに応じて、次のステータスへ移っていきます。
             「未対応」の間は投稿者が内容を修正でき、投稿を削除することもできます。「連絡済み」になった後は、内容を変えずに追記と画像の追加ができます。
           </p>
@@ -133,7 +133,7 @@ export default function HowToUsePage() {
                 >
                   {STATUS_LABELS[key]}
                 </span>
-                <span className="text-sm text-gray-600">{STATUS_TOOLTIPS[key]}</span>
+                <span className="text-base text-gray-600">{STATUS_TOOLTIPS[key]}</span>
               </li>
             ))}
           </ul>
@@ -142,10 +142,10 @@ export default function HowToUsePage() {
         {/* 出版社からの回答 */}
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2">出版社からの回答</h2>
-          <p className="text-sm text-gray-500 mb-2">
+          <p className="text-base text-gray-500 mb-2">
             出版社の担当者は、自社の書籍への投稿にこのサイトから直接回答できます。
           </p>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-base text-gray-500 mb-4">
             回答には権限が必要です。会員登録のうえ、担当されている出版社名を添えて{" "}
             <a href={`mailto:${site.contactEmail}`} className="text-blue-600 hover:underline">
               {site.contactEmail}
@@ -155,7 +155,7 @@ export default function HowToUsePage() {
           </p>
           <ul className="bg-white rounded-lg border border-gray-200 p-4 space-y-2">
             {PUBLISHER_ANSWERS.map((item) => (
-              <li key={item} className="flex gap-2 text-sm text-gray-600">
+              <li key={item} className="flex gap-2 text-base text-gray-600">
                 <span className="shrink-0 text-gray-400">•</span>
                 {item}
               </li>
@@ -166,7 +166,7 @@ export default function HowToUsePage() {
         {/* 投稿のルールと通報 */}
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2">投稿のルールと通報</h2>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-base text-gray-500 mb-4">
             要約です。正式なルールは
             <Link href={routes.terms} className="text-blue-600 hover:underline">
               利用規約
@@ -175,13 +175,13 @@ export default function HowToUsePage() {
           </p>
           <ul className="bg-white rounded-lg border border-gray-200 p-4 space-y-2">
             {RULES.map((rule) => (
-              <li key={rule} className="flex gap-2 text-sm text-gray-600">
+              <li key={rule} className="flex gap-2 text-base text-gray-600">
                 <span className="shrink-0 text-gray-400">•</span>
                 {rule}
               </li>
             ))}
           </ul>
-          <div className="mt-3 bg-white rounded-lg border border-gray-200 p-4 text-sm text-gray-600 space-y-2">
+          <div className="mt-3 bg-white rounded-lg border border-gray-200 p-4 text-base text-gray-600 space-y-2">
             <p>
               ルールに反する投稿や権利侵害を見つけた方（出版社・著者の方を含む）は、対象投稿の URL を添えて{" "}
               <a href={`mailto:${site.contactEmail}`} className="text-blue-600 hover:underline">
