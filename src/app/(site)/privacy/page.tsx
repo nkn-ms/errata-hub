@@ -90,7 +90,7 @@ export default function PrivacyPage() {
           <li>
             運営者は、本サービスの提供に必要な範囲で、以下の外部サービスに個人情報の取り扱いを委託し、または本サービスの機能上これらを利用します。
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-gray-300 text-gray-500">
                     <th className="py-1.5 pr-3 font-medium">委託先・利用先</th>
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
             <strong>外部送信について</strong>
             ：本サービスの利用にあたり、利用者の端末から外部事業者へ送信される情報の概要は以下のとおりです。
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-gray-300 text-gray-500">
                     <th className="py-1.5 pr-3 font-medium">送信先</th>

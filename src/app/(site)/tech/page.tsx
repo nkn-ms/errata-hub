@@ -133,8 +133,8 @@ export default function TechPage() {
         <dl className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-200">
           {STACK.map((row) => (
             <div key={row.area} className="px-4 py-3 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4">
-              <dt className="text-sm font-semibold text-gray-900">{row.area}</dt>
-              <dd className="mt-0.5 text-sm text-gray-600 sm:mt-0">{row.items}</dd>
+              <dt className="text-base font-semibold text-gray-900">{row.area}</dt>
+              <dd className="mt-0.5 text-base text-gray-600 sm:mt-0">{row.items}</dd>
             </div>
           ))}
         </dl>
@@ -144,12 +144,12 @@ export default function TechPage() {
           読み手が降りる深さを自分で選べるようにする。 */}
       <section>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">ディレクトリ構成</h2>
-        <p className="mb-3 text-sm text-gray-600">
-          機能ごとに縦に切り（<code className="font-mono text-xs">features/</code>）、利用者の操作（Server Action）も
-          1つ1ファイルで、その機能の <code className="font-mono text-xs">actions/</code> に置いています。
-          複数の機能にまたがる操作だけは、画面と同じく <code className="font-mono text-xs">app/</code> で組み立てます。
-          DB を読み書きしてよいのは各機能の <code className="font-mono text-xs">db/</code> と、機能をまたぐ処理（
-          <code className="font-mono text-xs">services/</code>）だけで、画面や操作のコードから DB の
+        <p className="mb-3 text-base text-gray-600">
+          機能ごとに縦に切り（<code className="font-mono text-sm">features/</code>）、利用者の操作（Server Action）も
+          1つ1ファイルで、その機能の <code className="font-mono text-sm">actions/</code> に置いています。
+          複数の機能にまたがる操作だけは、画面と同じく <code className="font-mono text-sm">app/</code> で組み立てます。
+          DB を読み書きしてよいのは各機能の <code className="font-mono text-sm">db/</code> と、機能をまたぐ処理（
+          <code className="font-mono text-sm">services/</code>）だけで、画面や操作のコードから DB の
           クライアントを読み込もうとすると lint エラーで落ちます。
         </p>
         {/* ツリーは横に長いので、折り返さずに横スクロールさせる（折ると縦線が繋がらなくなる）。
@@ -166,8 +166,8 @@ export default function TechPage() {
         <div className="space-y-3">
           {IMPLEMENTATION.map((i) => (
             <div key={i.name} className="bg-white rounded-lg border border-gray-200 p-4">
-              <h3 className="text-sm font-semibold text-gray-900">{i.name}</h3>
-              <p className="mt-1 text-sm text-gray-600">{i.why}</p>
+              <h3 className="text-base font-semibold text-gray-900">{i.name}</h3>
+              <p className="mt-1 text-base text-gray-600">{i.why}</p>
             </div>
           ))}
         </div>
@@ -179,8 +179,8 @@ export default function TechPage() {
         <div className="space-y-3">
           {PRACTICES.map((p) => (
             <div key={p.name} className="bg-white rounded-lg border border-gray-200 p-4">
-              <h3 className="text-sm font-semibold text-gray-900">{p.name}</h3>
-              <p className="mt-1 text-sm text-gray-600">{p.why}</p>
+              <h3 className="text-base font-semibold text-gray-900">{p.name}</h3>
+              <p className="mt-1 text-base text-gray-600">{p.why}</p>
             </div>
           ))}
         </div>
@@ -257,7 +257,7 @@ export default function TechPage() {
       {/* ⚠️ この節がこのページの役割の線引き。設計判断の詳細（何を選び何を捨てたか）は
           README とリポジトリの docs/ に置き、このページでは繰り返さない。
           2か所に同じ説明を持つと、実装を変えたときに片方だけ古くなる。 */}
-      <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
+      <div className="rounded-lg border border-gray-200 bg-white p-4 text-base text-gray-600">
         それぞれの選定でどんな代償を受け入れたか、なぜ採らなかった選択肢があるかは、
         リポジトリの README と設計ドキュメントに書いています。
         色や UI 部品の決まりごとは
