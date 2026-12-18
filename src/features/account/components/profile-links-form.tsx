@@ -32,7 +32,7 @@ export function ProfileLinksForm({
           GitHubユーザー名
         </label>
         <div className="flex items-center">
-          <span className="text-sm text-gray-400 border border-r-0 border-gray-300 rounded-l-md px-3 py-2 bg-gray-50">
+          <span className="text-base text-gray-400 border border-r-0 border-gray-300 rounded-l-md px-3 py-2 bg-gray-50">
             github.com/
           </span>
           <input
@@ -42,7 +42,7 @@ export function ProfileLinksForm({
             maxLength={39}
             defaultValue={githubDefault}
             placeholder="username"
-            className="w-full text-sm border border-gray-300 rounded-r-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full text-base border border-gray-300 rounded-r-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
         {isPrefilled && (
@@ -57,7 +57,7 @@ export function ProfileLinksForm({
           X（Twitter）ユーザー名
         </label>
         <div className="flex items-center">
-          <span className="text-sm text-gray-400 border border-r-0 border-gray-300 rounded-l-md px-3 py-2 bg-gray-50">
+          <span className="text-base text-gray-400 border border-r-0 border-gray-300 rounded-l-md px-3 py-2 bg-gray-50">
             x.com/
           </span>
           <input
@@ -67,7 +67,7 @@ export function ProfileLinksForm({
             maxLength={16}
             defaultValue={currentXUsername ?? ""}
             placeholder="username"
-            className="w-full text-sm border border-gray-300 rounded-r-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full text-base border border-gray-300 rounded-r-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
       </div>

@@ -39,19 +39,19 @@ export default async function AccountPage() {
       <div className={`${FORM_COLUMN} space-y-6`}>
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h1 className="text-lg font-semibold text-gray-900 mb-4">アカウント情報</h1>
-          <dl className="space-y-3 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-gray-500">メールアドレス</dt>
+          <dl className="space-y-3 text-base">
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-sm text-gray-500">メールアドレス</dt>
               <dd className="text-gray-900 break-all">{user.email}</dd>
             </div>
             {/* 投稿者名の下や自分のユーザーページに出る短縮ID。本人が照合できるようここにも出す */}
-            <div className="flex justify-between gap-4">
-              <dt className="text-gray-500">ユーザーID</dt>
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-sm text-gray-500">ユーザーID</dt>
               <dd className="text-gray-900">@{shortId(user.id)}</dd>
             </div>
             {profile?.createdAt && (
-              <div className="flex justify-between gap-4">
-                <dt className="text-gray-500">登録日</dt>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-sm text-gray-500">登録日</dt>
                 <dd className="text-gray-900">{formatJstDate(profile.createdAt)}</dd>
               </div>
             )}
