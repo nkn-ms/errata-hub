@@ -193,19 +193,23 @@ test.describe("表示名を空に戻す（書き込み）", () => {
 });
 
 test.describe("パスワード再発行（書き込み）", () => {
-  test("登録済みメールで送信すると送信完了ページに進む", async ({ page }) => {
+  test("登録済みメールで送信すると送信完了ページに進み、リンクの期限は10分と案内する", async ({ page }) => {
     await page.goto("/auth/reset-password");
     await page.locator("#email").fill(READER.email);
     await page.getByRole("button", { name: "再設定リンクを送信" }).click();
     await page.waitForURL(/\/auth\/reset-password\/sent$/);
+    await expect(page.getByText("リンクの有効期限は10分です。")).toBeVisible();
   });
 
-  test("未登録のメールでも同じ画面に進む（アカウント列挙対策）", async ({ page }) => {
+  // 登録の有無は出す（打ち間違いに気づけるように・design.md §7）。打ったアドレスは欄に残す
+  test("未登録のメールなら、そう伝えて送信完了ページには進まない", async ({ page }) => {
+    const unknown = `no-such-user-${Date.now()}@local.test`;
     await page.goto("/auth/reset-password");
-    await page.locator("#email").fill(`no-such-user-${Date.now()}@local.test`);
+    await page.locator("#email").fill(unknown);
     await page.getByRole("button", { name: "再設定リンクを送信" }).click();
-    // 登録の有無を漏らさないため、登録済みのときと同じ結果になる（design.md §7）
-    await page.waitForURL(/\/auth\/reset-password\/sent$/);
+    await expect(page.getByText("このメールアドレスは登録されていません。")).toBeVisible();
+    await expect(page).toHaveURL(/\/auth\/reset-password$/);
+    await expect(page.locator("#email")).toHaveValue(unknown);
   });
 
   test("ログイン画面から再発行ページへ辿れる", async ({ page }) => {

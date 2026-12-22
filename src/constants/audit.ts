@@ -8,7 +8,18 @@ export const TARGET_TYPE = {
   PUBLISHER_COMMENT: "PublisherComment",
   BOOK: "Book",
   PUBLISHER: "Publisher",
+  // メールの送信の失敗（EMAIL_SEND_FAILED）。targetId には宛先ではなく**メールの種別**が入る
+  // （EMAIL_KIND）。宛先のアドレスは残さない＝この記録のために個人情報を増やさない
+  EMAIL: "Email",
 } as const;
+
+/** EMAIL_SEND_FAILED の targetId。どのメールが送れなかったか */
+export const EMAIL_KIND = {
+  SIGNUP: "signup",
+  RECOVERY: "recovery",
+} as const;
+
+export type EmailKind = (typeof EMAIL_KIND)[keyof typeof EMAIL_KIND];
 
 // TARGET_TYPE の値から「許される文字列」の型を派生させる。
 // → "Report" | "Profile" | "PublisherAccess" | "Book" | "Publisher"
@@ -29,6 +40,7 @@ export const TARGET_TYPE_LABELS: Record<TargetType, string> = {
   PublisherComment: "出版社の回答",
   Book: "書籍",
   Publisher: "出版社",
+  Email: "メール",
 };
 
 /** 未知の targetType（古い記録）はそのまま出す。ラベルを増やす前の行が読めなくならないように */
@@ -64,6 +76,9 @@ export const AUDIT_ACTION = {
   WITHDRAW_USER: "WITHDRAW_USER",
   ADMIN_WITHDRAW_USER: "ADMIN_WITHDRAW_USER",
   WITHDRAWAL_INCOMPLETE: "WITHDRAWAL_INCOMPLETE",
+  // 操作ではなく出来事の記録（操作者は無い＝userId は null）。管理画面の上部に件数を出すために書く
+  // = services/audit.ts の recordEmailSendFailure
+  EMAIL_SEND_FAILED: "EMAIL_SEND_FAILED",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];
@@ -73,7 +88,7 @@ export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];
 // （＝取りこぼしが構造的に起きなくなる。これがこのファイルに集約した目的）。
 //
 // 並びはそのままドロップダウンの並びになる。操作の対象でまとめてある:
-// 投稿 → ユーザー → 書籍マスタ → 出版社マスタ → 退会。
+// 投稿 → ユーザー → 書籍マスタ → 出版社マスタ → 退会 → 操作ではない出来事（メール送信の失敗）。
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   UPDATE_REPORT: "投稿更新",
   UPDATE_OWN_REPORT: "投稿者による編集",
@@ -102,6 +117,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   // 状態を正確に言うと「スクラブ済みなのに auth.users が残り、まだログインできる」。
   // 退会2件の隣に並ぶので、探しているときに目に入る（記録の目的は放置を防ぐこと）。
   WITHDRAWAL_INCOMPLETE: "退会（未完了）",
+  EMAIL_SEND_FAILED: "メール送信の失敗",
 };
 
 // 表示のとき「DB に入っている文字列」で引くための入口。

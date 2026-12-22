@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -146,4 +147,22 @@ export function formatRetryAfter(retryAfterSec: number): string {
 /** 拒否時にユーザーへ返す文言（Server Action 用。Route Handler は 429 + Retry-After も付ける） */
 export function rateLimitMessage(retryAfterSec: number): string {
   return `操作が多すぎます。${formatRetryAfter(retryAfterSec)}ほど待ってからお試しください。`;
+}
+
+/**
+ * ログイン前の操作（メールでの登録・パスワード再発行の申し込み）を数える単位＝接続元の IP。
+ * ログイン後の操作は user.id で数えるが、ログイン前は数える相手がこれしか無い。
+ *
+ * Vercel の `x-forwarded-for` は接続元の公開 IP で、利用者が送った値は Vercel が上書きする
+ * （出典: https://vercel.com/docs/headers/request-headers#x-forwarded-for ）。
+ * 先頭だけを使うのは、複数の値が並んだときに最初が接続元だから。
+ *
+ * ⚠️ 取れないとき（ローカルなど）は "unknown" に寄せる＝全員が1つの枠を分け合う。
+ *    外すより厳しい側に倒している（ローカルの dev ではそもそも数えない = checkRateLimit）。
+ * ⚠️ 会社のように1つの IP を大勢で使う場所では、その全員で1つの枠になる。値はそれを見込んで緩めにしてある
+ *    （= constants/rate-limits.ts）。
+ */
+export async function clientIp(): Promise<string> {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }

@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   }
 
   const email = data.user.email ?? "";
-  // display_name はメールでの登録（今は閉じている）で本人が入力した値。
+  // display_name は、メールでの登録をいったん閉じる前（2026-09 まで）の登録フォームで本人が入力した値。
   // ⚠️ OAuth の氏名（full_name）やアカウント名（user_name）は使わない。Google の氏名はほぼ実名で、
   //    本人が公開を選んでいない名前が投稿者名として出てしまう。OAuth の人は空（＝「匿名」）で作り、
   //    下の初回の設定画面で本人に決めてもらう。

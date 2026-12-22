@@ -25,7 +25,7 @@ const REASONS: Record<string, AuthErrorReason | undefined> = {
 } as const;
 
 // reason 無し（＝ code・token_hash が無い・確かめられなかった）と、知らない reason のときの既定。
-// ここに来るのは OAuth の中断・失敗と、パスワード再発行のリンクの期限切れ（メールでの新規登録は閉じている）
+// ここに来るのは OAuth の中断・失敗と、登録の確認・パスワード再発行のリンクの期限切れ
 const DEFAULT_REASON: AuthErrorReason = {
   message:
     "ログインを完了できませんでした。リンクの有効期限が切れているか、途中で中断された可能性があります。もう一度お試しください。",

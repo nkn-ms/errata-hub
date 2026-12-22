@@ -201,6 +201,25 @@ export async function ensureProfile(params: {
 }
 
 
+/**
+ * このメールアドレスで登録済みか。メールでの登録と、パスワード再発行の申し込みが使う
+ * （登録済みなら登録を断り、未登録なら再発行を断る。どちらも画面にそう出す）。
+ *
+ * ⭐ Supabase の auth.users ではなく Profile で見る。Profile は登録が済んだ人
+ *    （メールの確認が済んだ人・Google / GitHub で入った人）にだけあるので、
+ *    確認メールを開いていない人は「未登録」になる＝もう一度登録すれば確認メールが届き直す。
+ * ⚠️ 退会した人は email が deleted-<uuid>@deleted.local に置き換わっているので当たらない
+ *    （= utils/withdrawal.ts）。同じアドレスで登録し直せる。
+ * ⚠️ email は返さない（このファイルの方針）。
+ */
+export async function isRegisteredEmail(email: string): Promise<boolean> {
+  const profile = await prisma.profile.findFirst({
+    where: { email: { equals: email.trim(), mode: "insensitive" } },
+    select: { id: true },
+  });
+  return profile !== null;
+}
+
 // ────────────────────────────────────────────────────────────────────────
 // 操作（Server Action）が呼ぶもの。認可は呼び出し側の Server Action が済ませている
 // （理由は features/report/db/reports.ts の冒頭）。戻り値は画面に出さない。

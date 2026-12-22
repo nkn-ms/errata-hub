@@ -1,10 +1,9 @@
 // 退会テスト専用の「使い捨てアカウント」を作るヘルパ。
 //
 // なぜ UI の会員登録を使わないか:
-//   `Profile` 行は `/auth/callback`（メール確認 or OAuth の戻り）でしか作られない。
-//   ローカルは supabase/config.toml が enable_confirmations = false なので確認メールが
-//   飛ばず callback を通らない ＝ UI 登録だけでは Profile の無いユーザーができてしまう。
-//   そこで prisma/seed.ts と同じ方式（管理APIでユーザー作成＋Profile を直接作成）を使う。
+//   画面から登録すると、確認メールを Mailpit から読んでリンクを開くまでが要る（その経路自体は
+//   email-signup.write.spec.ts が見ている）。退会のテストが見たいのは退会なので、
+//   prisma/seed.ts と同じ方式（管理APIでユーザー作成＋Profile を直接作成）で手早く用意する。
 //
 // ⚠️ 退会はアカウントを消す不可逆な操作なので、シードアカウント（admin/reader）は使わない。
 // 使い捨てアカウントをテストごとに作り、退会させて終わる。
@@ -61,7 +60,7 @@ export async function createThrowawayAccount(): Promise<ThrowawayAccount> {
   const created = await admin.auth.admin.createUser({
     email: account.email,
     password: account.password,
-    email_confirm: true, // 確認済みで作る（ローカルには確認メールの受け口が無いため）
+    email_confirm: true, // 確認済みで作る（確認メールを開く手順を省く）
     user_metadata: { display_name: account.displayName },
   });
   if (created.error) throw created.error;
@@ -80,4 +79,51 @@ export async function createThrowawayAccount(): Promise<ThrowawayAccount> {
   }
 
   return { id, ...account };
+}
+
+/**
+ * 画面から登録したユーザーを消す（e2e の後片付け）。Profile → auth.users の順に消す。
+ * 管理 API にはメールで引く口が無いので、id は auth.users を直接引く。
+ * 確認メールを開く前なら Profile は無い（DELETE が0行になるだけ）。
+ */
+export async function deleteLocalUserByEmail(email: string): Promise<void> {
+  const { apiUrl, serviceRole, dbUrl } = getLocalSupabase();
+  const isLocal = (url: string) => url.includes("127.0.0.1") || url.includes("localhost");
+  if (!isLocal(apiUrl) || !isLocal(dbUrl)) {
+    throw new Error(`安全のため中止: 接続先がローカルではありません (api=${apiUrl})`);
+  }
+
+  const db = new Client({ connectionString: dbUrl });
+  await db.connect();
+  let ids: string[];
+  try {
+    const rows = await db.query<{ id: string }>("SELECT id FROM auth.users WHERE email = $1", [email]);
+    ids = rows.rows.map((r) => r.id);
+    await db.query('DELETE FROM "Profile" WHERE email = $1', [email]);
+  } finally {
+    await db.end();
+  }
+
+  const admin = createClient(apiUrl, serviceRole, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  for (const id of ids) {
+    const { error } = await admin.auth.admin.deleteUser(id);
+    if (error) throw error;
+  }
+}
+
+/** ローカル DB に1文だけ流す（e2e で記録を仕込む・消すため）。接続先はローカルに限る */
+export async function runLocalSql(sql: string, params: unknown[] = []): Promise<void> {
+  const { dbUrl } = getLocalSupabase();
+  if (!dbUrl.includes("127.0.0.1") && !dbUrl.includes("localhost")) {
+    throw new Error("安全のため中止: 接続先がローカルではありません");
+  }
+  const db = new Client({ connectionString: dbUrl });
+  await db.connect();
+  try {
+    await db.query(sql, params);
+  } finally {
+    await db.end();
+  }
 }
