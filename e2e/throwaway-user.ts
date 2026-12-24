@@ -61,7 +61,6 @@ export async function createThrowawayAccount(): Promise<ThrowawayAccount> {
     email: account.email,
     password: account.password,
     email_confirm: true, // 確認済みで作る（確認メールを開く手順を省く）
-    user_metadata: { display_name: account.displayName },
   });
   if (created.error) throw created.error;
   const id = created.data.user!.id;

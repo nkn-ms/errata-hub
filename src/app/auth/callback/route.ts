@@ -9,7 +9,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "@/constants/legal";
-import { toDisplayName } from "@/features/account/utils/display-name";
 import { ensureProfile } from "@/features/account/db/profiles";
 import { safeNextPath } from "@/utils/safe-next-path";
 import { routes } from "@/constants/routes";
@@ -30,17 +29,10 @@ export async function GET(request: NextRequest) {
   }
 
   const email = data.user.email ?? "";
-  // display_name は、メールでの登録をいったん閉じる前（2026-09 まで）の登録フォームで本人が入力した値。
-  // ⚠️ OAuth の氏名（full_name）やアカウント名（user_name）は使わない。Google の氏名はほぼ実名で、
-  //    本人が公開を選んでいない名前が投稿者名として出てしまう。OAuth の人は空（＝「匿名」）で作り、
-  //    下の初回の設定画面で本人に決めてもらう。
-  const displayName = toDisplayName(data.user.user_metadata?.display_name);
-
   // Profile が無ければ作る（理由と失敗時の扱いは features/account/db/profiles.ts の ensureProfile）。
   const result = await ensureProfile({
     id: data.user.id,
     email,
-    displayName,
     termsVersion: TERMS_VERSION,
   });
   if (!result.ok) {

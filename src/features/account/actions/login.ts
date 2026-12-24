@@ -7,7 +7,6 @@ import { routes } from "@/constants/routes";
 import type { AuthState } from "@/features/account/types";
 import { safeNextPath } from "@/utils/safe-next-path";
 import { TERMS_VERSION } from "@/constants/legal";
-import { toDisplayName } from "@/features/account/utils/display-name";
 import { ensureProfile } from "@/features/account/db/profiles";
 
 const LoginSchema = z.object({
@@ -33,14 +32,12 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
     return { error: "メールアドレスまたはパスワードが正しくありません" };
   }
 
-  // Profile はふつう登録の確認（/auth/confirm）か OAuth（/auth/callback）で作られている。
-  // ここでも確かめるのは、何かの理由で作られなかった人を、次のログインで直すため
-  // （無いままだと投稿もアカウント設定もできない）。あれば何もしない。
-  // display_name は、メールでの登録をいったん閉じる前（2026-09）に本人が入力した値
+  // Profile が無ければ作る。ふつうは登録の確認（/auth/confirm）で作られているので何もしない。
+  // ここで作るのは、確認リンクを開いたときに Profile を作れなかった人だけ
+  // （3つの入口の分担は features/account/db/profiles.ts の ensureProfile）
   const result = await ensureProfile({
     id: data.user.id,
     email: data.user.email ?? "",
-    displayName: toDisplayName(data.user.user_metadata?.display_name),
     termsVersion: TERMS_VERSION,
   });
   if (!result.ok) {

@@ -137,8 +137,8 @@ function toAdminProfileRow(profile: ProfileRowWithAccess): AdminProfileRow {
 }
 
 // ────────────────────────────────────────────────────────────────────────
-// ログイン後に Profile を用意する。**Server Action ではない**（呼ぶのは認証コールバックの
-// Route Handler で、フォームからは呼ばれない）ので actions/ には置かない。
+// ログイン後に Profile を用意する。**Server Action ではない**（フォームから直接は呼ばれず、
+// 下の3つの入口から呼ぶ部品）ので actions/ には置かない。
 // ⚠️ "use server" を付けない。付けるとクライアントから呼べる口になる。
 // ────────────────────────────────────────────────────────────────────────
 
@@ -152,6 +152,24 @@ export type EnsureProfileResult =
 /**
  * ログイン後に Profile が無ければ作る（あれば何もしない）。
  *
+ * **呼ぶのは、ログインした状態が始まる3つの入口**（作る処理はここ1つ・呼ぶ場所が3つ）:
+ * - `/auth/callback`: Google・GitHub でのログイン。初めての人の Profile をここで作る
+ * - `/auth/confirm`: 確認メールのリンク。メールで登録した人の Profile をここで作る
+ *   （この人はログイン画面を通らずにログインした状態になるので、ここで作るしかない）
+ * - パスワードでのログイン（`loginAction`）: 上の `/auth/confirm` で DB のエラーなどにより
+ *   作れなかった人を、次のログインで直す。ふつうは Profile があるので何もしない
+ *
+ * 1か所（DB のトリガー）にまとめない理由: auth.users に行が入るのは確認メールを開く前
+ * （登録ボタンを押した時点）なので、打ち間違えたアドレスや他人のアドレスでも Profile ができ、
+ * 「すでに登録されています」の判定（Profile で見る）でそのアドレスの持ち主が登録できなくなる。
+ * またトリガーは Prisma の管理外で、本番に手で入れることになる。
+ * ページごとに作る案も採らない: サーバーコンポーネントからは Cookie を書き換えられず、
+ * 失敗したときにログアウトさせられない（下の「例外を投げない」理由が守れない）。
+ *
+ * 表示名は空（＝「匿名」）で作り、初回の設定画面（/account/setup）で本人に決めてもらう。
+ * ⚠️ OAuth の氏名（full_name）やアカウント名（user_name）は使わない。Google の氏名はほぼ実名で、
+ *    本人が公開を選んでいない名前が投稿者名として出てしまう。
+ *
  * 規約への同意は Profile 作成時（＝このサービスを初めて使う瞬間）にだけ刻む。`update: {}` なのは
  * 「同意したのはこの版・この時点」という事実を後のログインで上書きしないため。
  *
@@ -161,13 +179,12 @@ export type EnsureProfileResult =
  *     一般的な auto-join 機能は DNS でドメイン所有を証明させるが、ここにはその仕組みが無い）。
  *    付与は管理画面のユーザー編集からの個別付与だけ = features/account/actions/grant-publisher-access.ts の grantPublisherAccessAction。
  *
- * ⚠️ **例外を投げずに理由を返す。** 呼び出し側（callback）は失敗時にセッションを畳んでから
+ * ⚠️ **例外を投げずに理由を返す。** 呼び出し側（3つの入口）は失敗時にセッションを畳んでから
  *    エラーページへ送る必要があり、投げると「ログインできるが Profile が無い」状態が残る。
  */
 export async function ensureProfile(params: {
   id: string;
   email: string;
-  displayName: string | null;
   termsVersion: string;
 }): Promise<EnsureProfileResult> {
   try {
@@ -181,7 +198,7 @@ export async function ensureProfile(params: {
       create: {
         id: params.id,
         email: params.email,
-        displayName: params.displayName,
+        displayName: null,
         role: "USER",
         termsAgreedAt: new Date(),
         termsVersion: params.termsVersion,

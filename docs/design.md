@@ -167,7 +167,7 @@ fixedEdition / fixedPrinting は FIXED に付随
 ### メールでの新規登録（2026-09-26 に閉じ、2026-12-22 に開け直した）
 - 登録は、メールアドレス＋パスワード（確認メールのリンクを開くと完了）と、GitHub / Google のアカウント。表示名はどの方法でも空（＝「匿名」）で始まり、登録の直後の画面（`/account/setup`）で決める。
 - 閉じていた理由: 本番の Supabase に独自 SMTP が無く、既定の送信は**組織のメンバーのアドレスにしか届かない**（それ以外は "Email address not authorized"）。一般の人には確認メールが届かなかった。2026-12-10 に独自 SMTP（Resend・送信元 `no-reply@mail.errata-hub.com`）を入れて解消した。独自 SMTP が無いと本番ではメールのテンプレートも編集できない。
-- 開け直すときに一緒に直したもの: ①確認メールも token_hash ＋ `verifyOtp` の方式（`/auth/confirm` が登録の確認も受ける）②`Profile` を作るのは `/auth/callback`（OAuth）と `/auth/confirm`（登録の確認）で、パスワードでのログインでも無ければ作る ③ローカルでも確認メールを有効にし（`supabase/config.toml` の `enable_confirmations`）、登録から完了までを e2e に入れた（`e2e/email-signup.write.spec.ts`）。
+- 開け直すときに一緒に直したもの: ①確認メールも token_hash ＋ `verifyOtp` の方式（`/auth/confirm` が登録の確認も受ける）②`Profile` を作るのは `/auth/callback`（OAuth）と `/auth/confirm`（登録の確認）で、パスワードでのログインでも無ければ作る（確認リンクで作り損ねた人を直すため。3つの入口の分担と、DB のトリガー1か所にまとめない理由は `src/features/account/db/profiles.ts` の `ensureProfile`） ③ローカルでも確認メールを有効にし（`supabase/config.toml` の `enable_confirmations`）、登録から完了までを e2e に入れた（`e2e/email-signup.write.spec.ts`）。
 - ログイン前に開いていたページ（`?next=`）へは、メールでの登録では戻さない。確認メールのリンクの戻り先は種別ごとに固定している（オープンリダイレクトの検査を要らなくするため）。
 
 ### ローカル開発環境

@@ -48,7 +48,6 @@ export async function GET(request: NextRequest) {
   const result = await ensureProfile({
     id: user.id,
     email: user.email ?? "",
-    displayName: null,
     termsVersion: TERMS_VERSION,
   });
   if (!result.ok) {

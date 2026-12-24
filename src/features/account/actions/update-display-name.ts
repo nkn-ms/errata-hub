@@ -11,9 +11,8 @@ import type { ProfileState } from "@/features/account/types";
 /**
  * 表示名の変更（本人のセルフサービス）。空欄にすると未設定（「匿名」）に戻る。
  *
- * 表示の正は Profile.displayName のみ。user_metadata.display_name は会員登録フォームから
- * callback での Profile 作成へ値を運ぶ一度きりの用途で、以後は参照も同期もしない
- * （二重管理にすると OAuth ログイン等の経路ごとに同期漏れが起きるため）。
+ * 表示の正は Profile.displayName のみ。Supabase の user_metadata には表示名を持たせず、
+ * 参照も同期もしない（二重管理にするとログインの経路ごとに同期漏れが起きるため）。
  * プライバシーポリシー第7条3項（表示名は本サービス上で変更可能）と対応。
  */
 export async function updateDisplayNameAction(

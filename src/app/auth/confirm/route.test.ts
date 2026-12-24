@@ -55,7 +55,7 @@ describe("GET /auth/confirm", () => {
 
       expect(verifyOtpMock).toHaveBeenCalledWith({ type: "email", token_hash: "abc" });
       expect(ensureProfileMock).toHaveBeenCalledWith(
-        expect.objectContaining({ id: "u1", email: "a@example.com", displayName: null }),
+        expect.objectContaining({ id: "u1", email: "a@example.com" }),
       );
       expect(res.headers.get("location")).toBe(`${ORIGIN}/account/setup`);
     });

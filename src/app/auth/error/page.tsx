@@ -4,7 +4,7 @@ import { site } from "@/constants/site";
 
 type AuthErrorReason = { message: string; showContact: boolean };
 
-// エラーの中身は ?reason= で受け取る（送り元は /auth/callback。/auth/confirm は reason を付けない）。
+// エラーの中身は ?reason= で受け取る（送り元は Profile を作る3つの入口 = features/account/db/profiles.ts の ensureProfile）。
 // 文言を分けるのは、原因ごとに読者が取るべき行動が違うため（やり直せば直る／運営の対応が要る）。
 //
 // ⚠️ 値の型を `| undefined` にしているのは事実だから。?reason= は URL に直接書ける任意の文字列で、
