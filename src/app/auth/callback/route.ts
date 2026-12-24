@@ -45,9 +45,9 @@ export async function GET(request: NextRequest) {
   });
   if (!result.ok) {
     // ここで 500 にすると、直前の exchangeCodeForSession でセッションだけは張られているので
-    // 「ログインできるが Profile が無い」壊れた状態が残る。Profile を作る経路はこの callback だけ
-    // （パスワードログインは通らない）＝以後のログインでも自然回復しないため、セッションを畳んで
-    // エラーページに落とし、運営の手作業（旧 Profile の整理）に委ねる。
+    // 「ログインできるが Profile が無い」壊れた状態が残る。失敗の理由（email-conflict など）は
+    // 次のログインでも変わらないため、セッションを畳んでエラーページに落とし、
+    // 運営の手作業（旧 Profile の整理）に委ねる。
     await supabase.auth.signOut();
     return NextResponse.redirect(new URL(`/auth/error?reason=${result.reason}`, origin));
   }
