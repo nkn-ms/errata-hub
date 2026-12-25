@@ -6,15 +6,19 @@ import { expect, type Locator, type Page } from "@playwright/test";
 // （トップの検索ボックスは `/reports?q=` へ飛ばす GET フォーム）。トップ上で一覧を絞り込むことは
 // できないので、投稿の検索はテストからも `/reports?q=` を使う。
 
-/** 検索一覧（/reports）で投稿の概要を検索し、その行を返す */
-export function findReportRow(page: Page, title: string): Locator {
-  return page.getByRole("row").filter({ hasText: title });
+/**
+ * 検索一覧（/reports）の結果の行を返す。先に searchReports で概要を検索しておくこと。
+ * 行を概要の文字で探さないのは、表に概要を出していないため（検索の対象には入っている＝
+ * 概要で検索すると、その投稿の行だけが残る）。
+ */
+export function findReportRow(page: Page): Locator {
+  return page.locator("tbody tr");
 }
 
 /** /reports?q=<title> を開き、該当行が1件だけ出ている状態にする */
 export async function searchReports(page: Page, title: string): Promise<Locator> {
   await page.goto(`/reports?q=${encodeURIComponent(title)}`);
-  const row = findReportRow(page, title);
+  const row = findReportRow(page);
   await expect(row).toHaveCount(1);
   return row;
 }

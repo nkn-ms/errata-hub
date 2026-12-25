@@ -42,7 +42,7 @@ import { Button } from "@/components/ui/button";
 // 落とした情報は捨てずに同じ意味のセルへ寄せてある。トップの CompactReportTable と同じ並び。
 //
 //   版・刷        → 「位置」に統合（"第1版 第2刷 p.42"）
-//   概要          → 「内容」の2行目に統合（主役は誤→正・内容の方）
+//   概要          → 表には出さない（主役は誤→正・内容。投稿詳細の見出しで見せる）。検索の対象には残す
 //   出版社コメント → 「ステータス」に統合（ステータスと出版社の回答は同じ話）
 //     ⚠️ 見出しは主たる中身（ステータス）を名乗る。用語の正は /how-to-use の
 //        「ステータスの意味」で、サイト全体で1語に揃えてある（以前ここだけ「状況」だった）。
@@ -119,9 +119,8 @@ const columns: ColumnDef<typeof features, Report>[] = [
     enableSorting: false,
     cell: ({ row }) => (
       <div className="max-w-md">
+        {/* 概要は出さない（主役は誤/正・内容。トップの表と同じ）。検索の対象には残している（上の searchText） */}
         <ErrataSummary report={row.original} />
-        {/* 投稿の概要は主役ではないので下に小さく置く（検索語が当たった理由が見える） */}
-        <div className="text-xs text-gray-500 line-clamp-1">{row.original.title}</div>
       </div>
     ),
   },
@@ -136,9 +135,9 @@ const columns: ColumnDef<typeof features, Report>[] = [
       // nowrap にすると1セルで 220px 使って表全体を横スクロールに追い込む
       return label ? (
         // 数字を等幅にする理由は report-card.tsx の ErrataSummary のコメント参照
-        <div className="text-xs text-gray-600 tabular-nums">{label}</div>
+        <div className="text-sm text-gray-600 tabular-nums">{label}</div>
       ) : (
-        <span className="text-xs text-gray-400">-</span>
+        <span className="text-sm text-gray-400">-</span>
       );
     },
   },
@@ -175,9 +174,9 @@ const columns: ColumnDef<typeof features, Report>[] = [
     cell: ({ row }) => (
       <div className="text-right">
         {row.original.upvoteCount > 0 && (
-          <div className="text-xs text-gray-600 whitespace-nowrap">👍 {row.original.upvoteCount}</div>
+          <div className="text-sm text-gray-600 whitespace-nowrap">👍 {row.original.upvoteCount}</div>
         )}
-        <div className="text-xs text-gray-500 whitespace-nowrap">{row.original.createdAt}</div>
+        <div className="text-sm text-gray-500 whitespace-nowrap">{row.original.createdAt}</div>
         {/* 投稿者のページへは投稿詳細の投稿者名から辿る（行の中に別の行き先を置かない） */}
         <div className={cn("text-xs truncate", row.original.isWithdrawn ? "text-gray-400" : "text-gray-600")}>
           {row.original.userName}
@@ -191,10 +190,13 @@ const columns: ColumnDef<typeof features, Report>[] = [
 // 出版社の回答が付いた行があるだけでステータスの列が広がり、ほかの列の幅も動いていた。
 // 幅は各列の最長の中身（種別「改善提案」・位置「第12版 第34刷」・ステータス「正誤表に掲載」）に左右の余白を
 // 足した値。書籍名・回答・投稿者名は列の幅で折り返すか切る。指定の無い内容（主役）が残りを全部受け取る。
+// 位置と投稿の列の日付・賛同は 14px（トップの表と同じ。位置は誤りの場所を示す中身なので、注記用の 12px にしない）。
+// 投稿者名は 12px のまま（14px にすると「ローカル管理者」程度の長さでも列幅で切れる）。
+// ⚠️ トップの表（compact-report-table.tsx）も同じ幅にしている。変えるときは両方を変える。
 const COLUMN_WIDTHS: Record<string, string> = {
   type: "w-24",
   bookTitle: "w-48",
-  location: "w-28",
+  location: "w-32",
   status: "w-40",
   createdAt: "w-32",
 };
@@ -311,7 +313,7 @@ export function ReportTable({
 
         {/* 最小幅（内容の列に 240px 以上を残す値）より狭い画面では、ここで横スクロールになる */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full min-w-[58rem] table-fixed text-left">
+          <table className="w-full min-w-[59rem] table-fixed text-left">
             <thead className="bg-gray-50 border-b border-gray-200">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>

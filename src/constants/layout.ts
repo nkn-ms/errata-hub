@@ -8,7 +8,7 @@
 // 1536px にすると約90文字になり、長文（利用規約・使い方）が読みづらくなる。
 // ⚠️ これは上限なので、1024px 未満の画面では画面幅に追従する（sm・md では全幅）。
 //
-// 検索テーブル（/reports）は最小幅 58rem（928px）なので、枠 1024 の内側（960px）に収まる。
+// 投稿の表（トップ・/reports）は最小幅 59rem（944px）なので、枠 1024 の内側（960px）に収まる。
 export const PAGE_CONTAINER = "max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8";
 
 // 入力・設定系（/submit・/account）で、枠の内側にさらに置く入力カラム。
