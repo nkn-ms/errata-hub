@@ -76,28 +76,3 @@ describe("GET /auth/callback の戻り先", () => {
     expect(signOutMock).toHaveBeenCalled();
   });
 });
-
-describe("GET /auth/callback で作る Profile の表示名", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    ensureProfileMock.mockResolvedValue({ ok: true, created: true });
-  });
-
-  function loginWith(user_metadata: Record<string, unknown>) {
-    exchangeMock.mockResolvedValue({
-      error: null,
-      data: { user: { id: "u1", email: "a@example.com", user_metadata } },
-    });
-    return get("?code=c");
-  }
-
-  it("OAuth の氏名・アカウント名は使わず空で作る（本人が公開を選んでいない名前を出さない）", async () => {
-    await loginWith({ full_name: "山田 太郎", user_name: "taro" });
-    expect(ensureProfileMock).toHaveBeenCalledWith(expect.objectContaining({ displayName: null }));
-  });
-
-  it("会員登録で本人が入力した display_name は使う", async () => {
-    await loginWith({ display_name: "たろう", full_name: "山田 太郎" });
-    expect(ensureProfileMock).toHaveBeenCalledWith(expect.objectContaining({ displayName: "たろう" }));
-  });
-});

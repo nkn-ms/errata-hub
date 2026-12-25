@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/constants/routes";
 import type { AuthState } from "@/features/account/types";
 import { safeNextPath } from "@/utils/safe-next-path";
+import { TERMS_VERSION } from "@/constants/legal";
+import { ensureProfile } from "@/features/account/db/profiles";
 
 const LoginSchema = z.object({
   email: z.string().email("有効なメールアドレスを入力してください"),
@@ -24,14 +26,25 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
     return { error: "メールアドレスまたはパスワードが正しくありません" };
   }
 
-  redirect(next ?? routes.home);
-}
+  // Profile が無ければ作る。ふつうは登録の確認（/auth/confirm）で作られているので何もしない。
+  // ここで作るのは、確認リンクを開いたときに Profile を作れなかった人だけ
+  // （3つの入口の分担は features/account/db/profiles.ts の ensureProfile）
+  const result = await ensureProfile({
+    id: data.user.id,
+    email: data.user.email ?? "",
+    termsVersion: TERMS_VERSION,
+  });
+  if (!result.ok) {
+    // セッションだけ張られて Profile が無い状態を残さない（/auth/callback と同じ扱い）
+    await supabase.auth.signOut();
+    redirect(`${routes.auth.error}?reason=${result.reason}`);
+  }
 
-// ⚠️ メールアドレスでの新規登録（signUp）の操作は置いていない＝閉じている。
-//    閉じた理由と、開け直すときに一緒に直すものは docs/design.md §7「メールでの新規登録は閉じている」。
+  redirect(result.created ? routes.accountSetupWithNext(next) : (next ?? routes.home));
+}

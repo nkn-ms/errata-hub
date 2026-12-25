@@ -42,4 +42,12 @@ export const RATE_LIMITS = {
 
   // 賛同。1人1票は @@unique で担保済みなのでリスクは低いが、連打での書き込みは抑える
   toggleUpvote: { limit: 60, windowSec: 60 },
+
+  // メールでの登録・パスワード再発行の申し込み（ログイン前なので IP で数える = services/rate-limit.ts の clientIp）。
+  // 守るものは2つ: ①どちらも「そのアドレスが登録済みか」を画面に出すので、大量のアドレスを試して
+  // 登録者を調べ上げられないようにする ②メールの送信枠（Resend の無料枠は1日100通・1か月3,000通で、
+  // Supabase の送るメールとアプリの通知が分け合う）を1か所から使い切られないようにする。
+  // まっとうな使い方は1時間に数回で、1つの IP を数人で使う職場でもぶつからない値にしてある
+  signUpWithEmail: { limit: 10, windowSec: 60 * 60 },
+  requestPasswordReset: { limit: 10, windowSec: 60 * 60 },
 } as const;

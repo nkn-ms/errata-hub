@@ -154,16 +154,21 @@ fixedEdition / fixedPrinting は FIXED に付随
 - PublisherAccess は **Cascade のまま**と決着（権限レコードは出版社と運命共同体でよい。Restrict にすると権限保持者がいるだけで削除できず掃除の妨げになる）。
 
 ### 認証エラー表示・パスワード再発行
-- ログイン失敗は**汎用文言**「メールアドレスまたはパスワードが正しくありません」（アカウント列挙対策。実装済）。どちらが違うか・登録の有無は明かさない。
-- 親切さは「パスワードをお忘れですか？」リンク＋再発行フロー（`/auth/reset-password`・実装済）で担保。再発行完了画面も登録有無を明かさない文言にしている。
-- 再発行のメールのリンクは token_hash 方式で、`/auth/confirm` が `verifyOtp` で確かめる。PKCE の code 交換は申し込んだブラウザの Cookie（code verifier）が要り、別の端末でメールを開くと失敗するため。メールの本文は `supabase/templates/recovery.html` で、**本番はダッシュボードの Email Templates（Reset Password）に同じ本文を置く**（リポジトリからは反映されない）。
+- ログイン失敗は文言「メールアドレスまたはパスワードが正しくありません」（どちらが違うかは出さない）。
+- **登録の有無は、再発行と登録の画面で出す**（2026-12-22 に変更・ユーザー判断）。再発行は「このメールアドレスは登録されていません」、登録は「すでに登録されています」。
+  - 以前は OWASP の推奨どおり、登録の有無を明かさない（アカウント列挙対策）にしていた。変えた理由: このサイトでは登録が知られても分かるのは「誤植の投稿サイトを使っている」ことくらいで、打ち間違いに気づけない不便の方が大きい。
+  - 代わりに、どちらも接続元の IP ごとに回数を制限する（1時間に10回 = `src/constants/rate-limits.ts`）。大量のアドレスを試して登録者を調べ上げられないようにするため。
+  - 登録の有無は Supabase ではなく `Profile` で見る（Supabase の再発行は有無を返さない）。確認メールを開いていない人は「未登録」＝もう一度登録すれば確認メールが届き直す。
+  - ログインの文言はそのまま。再発行で有無が分かる以上、守れるものはないが、変える理由もない。
+- 再発行と登録の確認のメールのリンクは token_hash 方式で、`/auth/confirm` が `verifyOtp` で確かめる。PKCE の code 交換は申し込んだブラウザの Cookie（code verifier）が要り、別の端末でメールを開くと失敗するため。メールの本文は `supabase/templates/recovery.html`・`confirmation.html` で、**本番はダッシュボードの Email Templates（Reset Password・Confirm signup）に同じ本文を置く**（リポジトリからは反映されない）。
+- リンクの有効期限は10分（登録の確認と再発行で共通の設定）。ローカルは `supabase/config.toml` の `otp_expiry`、本番はダッシュボードの値。画面の「リンクの有効期限は10分です」と揃える。
+- 確認メール・再発行メールが送れなかったとき（Supabase がエラーを返したとき）は、操作ログに「メール送信の失敗」として残し、管理画面の上部に直近30日の件数と最後の日時を出す（`src/services/audit.ts`）。メールでは知らせない＝送れないときは知らせも届かない（止まる原因の筆頭は Resend の送信枠＝1日100通・1か月3,000通の使い切りで、枠は1つ）。宛先は残さない。
 
-### メールでの新規登録は閉じている（2026-09-26）
-- 新規登録は GitHub / Google のアカウントだけ。メールアドレス＋パスワードの登録画面・`register` アクション・確認メールの後の画面（当時の `/auth/confirm`・`/auth/verified`）は削除した（今の `/auth/confirm` は再発行のリンクを確かめるルートで別物）。
-- 閉じた理由: 当時は本番の Supabase に独自 SMTP が無く、既定の送信は**組織のメンバーのアドレスにしか届かない**（それ以外は "Email address not authorized"）。一般の人には確認メールが届かず、登録画面が使えない入口になっていた。
-- 既にあるメール登録のアカウントは、パスワードでのログインをそのまま使える。
-- 独自 SMTP は 2026-12-10 に入れた（Resend・送信元 `no-reply@mail.errata-hub.com`）。再発行のメールは誰にでも届く。独自 SMTP が無いと本番ではメールのテンプレートを編集できない。
-- 開け直すときに一緒に直すもの: ①独自 SMTP（済み）②確認メールも token_hash ＋ `verifyOtp` の方式にする（再発行は済み＝`/auth/confirm` に種別を足し、テンプレートを置く）③パスワードでのログインでも Profile を作る（今作るのは `/auth/callback` だけ）④ローカルでも確認メールを有効にし、この経路を e2e に入れる。
+### メールでの新規登録（2026-09-26 に閉じ、2026-12-22 に開け直した）
+- 登録は、メールアドレス＋パスワード（確認メールのリンクを開くと完了）と、GitHub / Google のアカウント。表示名はどの方法でも空（＝「匿名」）で始まり、登録の直後の画面（`/account/setup`）で決める。
+- 閉じていた理由: 本番の Supabase に独自 SMTP が無く、既定の送信は**組織のメンバーのアドレスにしか届かない**（それ以外は "Email address not authorized"）。一般の人には確認メールが届かなかった。2026-12-10 に独自 SMTP（Resend・送信元 `no-reply@mail.errata-hub.com`）を入れて解消した。独自 SMTP が無いと本番ではメールのテンプレートも編集できない。
+- 開け直すときに一緒に直したもの: ①確認メールも token_hash ＋ `verifyOtp` の方式（`/auth/confirm` が登録の確認も受ける）②`Profile` を作るのは `/auth/callback`（OAuth）と `/auth/confirm`（登録の確認）で、パスワードでのログインでも無ければ作る（確認リンクで作り損ねた人を直すため。3つの入口の分担と、DB のトリガー1か所にまとめない理由は `src/features/account/db/profiles.ts` の `ensureProfile`） ③ローカルでも確認メールを有効にし（`supabase/config.toml` の `enable_confirmations`）、登録から完了までを e2e に入れた（`e2e/email-signup.write.spec.ts`）。
+- ログイン前に開いていたページ（`?next=`）へは、メールでの登録では戻さない。確認メールのリンクの戻り先は種別ごとに固定している（オープンリダイレクトの検査を要らなくするため）。
 
 ### ローカル開発環境
 - **Supabase CLI ローカル（`supabase start`・Docker）= Auth(GoTrue)+DB+Storage+Studio+Inbucket の完全ミラー**を使う。素の Postgres コンテナ不可（このアプリは Supabase Auth で login/register/PKCE するため）。`.env.local` で切替。リリース前に構築し本番との齟齬を確認（Prisma Migrate 移行・書き込み系 e2e もここで安全に）。

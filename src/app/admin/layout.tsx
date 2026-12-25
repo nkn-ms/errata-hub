@@ -3,10 +3,14 @@ import { NavLink } from "@/components/ui/nav-link";
 import { requireAdminPage } from "@/services/auth";
 import { routes } from "@/constants/routes";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Notice } from "@/components/ui/notice";
+import { EMAIL_FAILURE_WINDOW_DAYS, summarizeEmailSendFailures } from "@/services/audit";
+import { formatJstDateTime } from "@/utils/format";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // 多層防御: proxy.ts のログイン判定に加え、配下の全 admin ページをここで再ガードする。
   await requireAdminPage();
+  const emailFailures = await summarizeEmailSendFailures();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -58,6 +62,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <main className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* 確認メール・再発行メールが送れなかったときの知らせ（= services/audit.ts の recordEmailSendFailure）。
+            メールでは知らせない＝送れないときは知らせも届かないため、管理画面のどのページでも上に出す */}
+        {emailFailures && (
+          <Notice variant="error" className="mb-6">
+            メールの送信に失敗しています（直近{EMAIL_FAILURE_WINDOW_DAYS}日で {emailFailures.count} 件、最後の失敗は{" "}
+            {formatJstDateTime(emailFailures.lastAt).slice(0, 16)}）。Resend の Emails の画面で原因を確認してください。
+          </Notice>
+        )}
         {children}
       </main>
     </div>

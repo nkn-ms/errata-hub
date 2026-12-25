@@ -18,6 +18,8 @@ export const routes = {
   // （next は誰でも書き換えられる）。戻り先が無い・トップ（ログイン後の既定と同じ）なら素のパス
   loginWithNext: (next: string | null) => withNext("/login", next),
   registerWithNext: (next: string | null) => withNext("/register", next),
+  // メールでの登録の後、確認メールを開くよう案内する画面
+  registerSent: "/register/sent",
   submit: "/submit",
   // 書籍ページの「この本に投稿する」用。対象の本を確定した状態で投稿フォームを開く
   // （素の /submit と同じページで、書籍検索の代わりに確定表示を出す）。

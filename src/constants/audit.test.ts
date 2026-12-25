@@ -48,7 +48,8 @@ describe("AUDIT_ACTION", () => {
       AUDIT_ACTION.ADMIN_WITHDRAW_USER,
       AUDIT_ACTION.WITHDRAWAL_INCOMPLETE,
     ].map((action) => keys.indexOf(action));
-    expect(withdrawal).toEqual([keys.length - 3, keys.length - 2, keys.length - 1]);
+    expect(withdrawal[0]).toBeGreaterThanOrEqual(0);
+    expect(withdrawal).toEqual([withdrawal[0], withdrawal[0] + 1, withdrawal[0] + 2]);
   });
 });
 

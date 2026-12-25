@@ -9,7 +9,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "@/constants/legal";
-import { toDisplayName } from "@/features/account/utils/display-name";
 import { ensureProfile } from "@/features/account/db/profiles";
 import { safeNextPath } from "@/utils/safe-next-path";
 import { routes } from "@/constants/routes";
@@ -30,24 +29,17 @@ export async function GET(request: NextRequest) {
   }
 
   const email = data.user.email ?? "";
-  // display_name はメールでの登録（今は閉じている）で本人が入力した値。
-  // ⚠️ OAuth の氏名（full_name）やアカウント名（user_name）は使わない。Google の氏名はほぼ実名で、
-  //    本人が公開を選んでいない名前が投稿者名として出てしまう。OAuth の人は空（＝「匿名」）で作り、
-  //    下の初回の設定画面で本人に決めてもらう。
-  const displayName = toDisplayName(data.user.user_metadata?.display_name);
-
   // Profile が無ければ作る（理由と失敗時の扱いは features/account/db/profiles.ts の ensureProfile）。
   const result = await ensureProfile({
     id: data.user.id,
     email,
-    displayName,
     termsVersion: TERMS_VERSION,
   });
   if (!result.ok) {
     // ここで 500 にすると、直前の exchangeCodeForSession でセッションだけは張られているので
-    // 「ログインできるが Profile が無い」壊れた状態が残る。Profile を作る経路はこの callback だけ
-    // （パスワードログインは通らない）＝以後のログインでも自然回復しないため、セッションを畳んで
-    // エラーページに落とし、運営の手作業（旧 Profile の整理）に委ねる。
+    // 「ログインできるが Profile が無い」壊れた状態が残る。失敗の理由（email-conflict など）は
+    // 次のログインでも変わらないため、セッションを畳んでエラーページに落とし、
+    // 運営の手作業（旧 Profile の整理）に委ねる。
     await supabase.auth.signOut();
     return NextResponse.redirect(new URL(`/auth/error?reason=${result.reason}`, origin));
   }

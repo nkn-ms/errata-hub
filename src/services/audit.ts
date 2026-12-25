@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { AuditAction, TargetType } from "@/constants/audit";
+import { AUDIT_ACTION, TARGET_TYPE, type AuditAction, type EmailKind, type TargetType } from "@/constants/audit";
 import type { Prisma } from "@/generated/prisma/client";
 
 type AuditParams = {
@@ -103,4 +103,49 @@ export async function findAuditLogsPage(params: {
   ]);
 
   return { logs, total };
+}
+
+/**
+ * 確認メール・再発行メールを Supabase に頼んで、失敗が返ってきたことを記録する。
+ * 管理画面の上部に件数を出すため（= summarizeEmailSendFailures）。
+ *
+ * ⭐ 気づく手段を管理画面にしているのは、**送れないときは知らせのメールも送れない**から
+ *    （止まる原因の筆頭が Resend の送信枠の使い切りで、枠は1つしかない）。
+ * ⚠️ 宛先のアドレスは残さない。原因を追うには種別・時刻・エラーで足り、宛先は Resend の Emails の画面にある。
+ * ⚠️ 記録に失敗しても投げない。呼び出し側は利用者にエラーを返す途中で、ここで落とすと
+ *    その文言まで出せなくなる（AuditLog の他の行と違い、成立した操作の記録ではない）。
+ */
+export async function recordEmailSendFailure(
+  kind: EmailKind,
+  error: { code?: string; status?: number; message: string }
+): Promise<void> {
+  try {
+    await createAuditLog({
+      action: AUDIT_ACTION.EMAIL_SEND_FAILED,
+      targetType: TARGET_TYPE.EMAIL,
+      targetId: kind,
+      after: { code: error.code ?? null, status: error.status ?? null, message: error.message },
+    });
+  } catch (e) {
+    console.error("failed to record email send failure:", e);
+  }
+}
+
+/** 管理画面の上部に出す、メールの送信の失敗の件数を数える期間 */
+export const EMAIL_FAILURE_WINDOW_DAYS = 30;
+
+/**
+ * 直近 EMAIL_FAILURE_WINDOW_DAYS 日の送信の失敗の件数と、最後に失敗した日時。0 件なら null。
+ * 最後の日時を返すのは、1回きりの古い失敗と、いま続いている失敗を見分けるため。
+ */
+export async function summarizeEmailSendFailures(
+  now: Date = new Date()
+): Promise<{ count: number; lastAt: Date } | null> {
+  const since = new Date(now.getTime() - EMAIL_FAILURE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const where = { action: AUDIT_ACTION.EMAIL_SEND_FAILED, createdAt: { gte: since } };
+  const [count, last] = await Promise.all([
+    prisma.auditLog.count({ where }),
+    prisma.auditLog.findFirst({ where, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+  ]);
+  return last ? { count, lastAt: last.createdAt } : null;
 }

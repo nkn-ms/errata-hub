@@ -4,7 +4,7 @@ import { site } from "@/constants/site";
 
 type AuthErrorReason = { message: string; showContact: boolean };
 
-// エラーの中身は ?reason= で受け取る（送り元は /auth/callback。/auth/confirm は reason を付けない）。
+// エラーの中身は ?reason= で受け取る（送り元は Profile を作る3つの入口 = features/account/db/profiles.ts の ensureProfile）。
 // 文言を分けるのは、原因ごとに読者が取るべき行動が違うため（やり直せば直る／運営の対応が要る）。
 //
 // ⚠️ 値の型を `| undefined` にしているのは事実だから。?reason= は URL に直接書ける任意の文字列で、
@@ -25,7 +25,7 @@ const REASONS: Record<string, AuthErrorReason | undefined> = {
 } as const;
 
 // reason 無し（＝ code・token_hash が無い・確かめられなかった）と、知らない reason のときの既定。
-// ここに来るのは OAuth の中断・失敗と、パスワード再発行のリンクの期限切れ（メールでの新規登録は閉じている）
+// ここに来るのは OAuth の中断・失敗と、登録の確認・パスワード再発行のリンクの期限切れ
 const DEFAULT_REASON: AuthErrorReason = {
   message:
     "ログインを完了できませんでした。リンクの有効期限が切れているか、途中で中断された可能性があります。もう一度お試しください。",
