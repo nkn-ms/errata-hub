@@ -42,7 +42,7 @@ import { Button } from "@/components/ui/button";
 // 落とした情報は捨てずに同じ意味のセルへ寄せてある。トップの CompactReportTable と同じ並び。
 //
 //   版・刷        → 「位置」に統合（"第1版 第2刷 p.42"）
-//   概要          → 「内容」の2行目に統合（主役は誤→正・内容の方）
+//   概要          → 表には出さない（主役は誤→正・内容。投稿詳細の見出しで見せる）。検索の対象には残す
 //   出版社コメント → 「ステータス」に統合（ステータスと出版社の回答は同じ話）
 //     ⚠️ 見出しは主たる中身（ステータス）を名乗る。用語の正は /how-to-use の
 //        「ステータスの意味」で、サイト全体で1語に揃えてある（以前ここだけ「状況」だった）。
@@ -119,9 +119,8 @@ const columns: ColumnDef<typeof features, Report>[] = [
     enableSorting: false,
     cell: ({ row }) => (
       <div className="max-w-md">
+        {/* 概要は出さない（主役は誤/正・内容。トップの表と同じ）。検索の対象には残している（上の searchText） */}
         <ErrataSummary report={row.original} />
-        {/* 投稿の概要は主役ではないので下に小さく置く（検索語が当たった理由が見える） */}
-        <div className="text-xs text-gray-500 line-clamp-1">{row.original.title}</div>
       </div>
     ),
   },

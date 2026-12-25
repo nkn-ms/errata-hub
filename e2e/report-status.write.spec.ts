@@ -91,11 +91,11 @@ test.describe("ステータス運用（管理者）", () => {
     await searchReports(page, title);
     const statusFilter = page.locator("select").filter({ hasText: "ステータス：すべて" });
     await statusFilter.selectOption({ label: "正誤表に掲載" });
-    await expect(findReportRow(page, title)).toBeVisible();
+    await expect(findReportRow(page)).toBeVisible();
 
     // 別のステータスで絞ると消える（＝絞り込みが効いていることの裏取り）
     await statusFilter.selectOption({ label: "未対応" });
-    await expect(findReportRow(page, title)).toHaveCount(0);
+    await expect(findReportRow(page)).toHaveCount(0);
 
     await deleteReportAsAdmin(page, reportId);
   });
@@ -130,7 +130,7 @@ test.describe("ステータス運用（管理者）", () => {
 
     // 一覧（検索）からも消えない
     await searchReports(page, title);
-    await expect(findReportRow(page, title)).toBeVisible();
+    await expect(findReportRow(page)).toBeVisible();
 
     await deleteReportAsAdmin(page, reportId);
   });
