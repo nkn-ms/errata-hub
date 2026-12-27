@@ -10,10 +10,10 @@ export default function RegisterSentPage() {
             確認メールを送信しました。メール内のリンクを開くと登録が完了します。
           </p>
           {/* 期限は supabase/config.toml の otp_expiry（本番はダッシュボード）と揃える */}
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-gray-400">
             リンクの有効期限は10分です。期限が切れた場合は、もう一度登録してください。
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-gray-400">
             メールが届かない場合は、迷惑メールフォルダと、入力したアドレスをご確認ください。
           </p>
         </div>

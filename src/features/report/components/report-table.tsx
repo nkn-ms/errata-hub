@@ -158,7 +158,7 @@ const columns: ColumnDef<typeof features, Report>[] = [
             tooltipAlign="right"
           />
           {latestComment ? (
-            <div className="text-xs text-gray-600 line-clamp-2">
+            <div className="text-sm text-gray-600 line-clamp-2">
               {publisherCommentLabel(latestComment)}: {latestComment.body}
             </div>
           ) : null}
@@ -354,7 +354,7 @@ export function ReportTable({
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <SearchX className="w-8 h-8 text-gray-300" aria-hidden />
             <p className="text-sm text-gray-400">該当する投稿がありません</p>
-            <p className="text-xs text-gray-400">
+            <p className="text-sm text-gray-400">
               検索条件を変えるか、見つけた誤りを最初に報告してみませんか
             </p>
             <Link href={routes.submit} className="mt-1 text-sm text-blue-600 hover:underline">

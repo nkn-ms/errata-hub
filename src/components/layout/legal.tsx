@@ -44,7 +44,7 @@ export function BulletList({ children }: { children: React.ReactNode }) {
 // 建て付けを画面側にも明示する（メール登録とGitHubログインの両方に効くようカード末尾に置く）。
 export function LegalConsentNote({ action }: { action: string }) {
   return (
-    <p className="text-center text-xs text-gray-400 leading-relaxed">
+    <p className="text-center text-sm text-gray-400 leading-relaxed">
       {action}することで、
       <Link href={routes.terms} className="text-blue-600 hover:underline">
         利用規約

@@ -10,10 +10,10 @@ export default function ResetPasswordSentPage() {
             メール内のリンクをクリックして新しいパスワードを設定してください。
           </p>
           {/* 期限は supabase/config.toml の otp_expiry（本番はダッシュボード）と揃える */}
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-gray-400">
             リンクの有効期限は10分です。期限切れの場合は再度お試しください。
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-gray-400">
             メールが届かない場合は、迷惑メールフォルダをご確認ください。
           </p>
         </div>

@@ -26,7 +26,7 @@ export default async function RegisterPage({ searchParams }: Props) {
         <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
           {/* 表示名は投稿者名として公開される。どの登録方法でも空（＝「匿名」）で始まり、
               登録の直後の画面で決める（= app/(site)/account/setup）。押す前に知らせる */}
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-gray-500">
             表示名（投稿者名として公開されます）は、登録の後に決められます。決めなかった場合は「匿名」と表示されます。
           </p>
 

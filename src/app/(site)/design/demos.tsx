@@ -16,7 +16,7 @@ export function NumberFieldDemo() {
         ページ番号
       </label>
       <NumberField id="demo-number" value={value} onChange={setValue} placeholder="例: 58" />
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-2 text-sm text-gray-500">
         全角で「５８」と打っても半角になります。文字を混ぜても値は消えません。
       </p>
     </div>

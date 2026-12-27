@@ -46,7 +46,7 @@ export function ProfileLinksForm({
           />
         </div>
         {isPrefilled && (
-          <p className="mt-1 text-xs text-blue-600">
+          <p className="mt-1 text-sm text-blue-600">
             GitHubログインのアカウント名を入れてあります。保存すると公開されます。
           </p>
         )}
@@ -72,7 +72,7 @@ export function ProfileLinksForm({
         </div>
       </div>
 
-      <p className="text-xs text-gray-400">
+      <p className="text-sm text-gray-400">
         入力するとユーザーページにリンクとして公開されます。空欄で保存すると非公開に戻ります。
       </p>
 

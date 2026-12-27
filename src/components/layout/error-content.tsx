@@ -44,7 +44,7 @@ export function ErrorContent({
       </div>
 
       {digest && (
-        <p className="mt-6 text-xs text-gray-500">
+        <p className="mt-6 text-sm text-gray-500">
           解決しないときは、次の識別子を添えて{" "}
           <a href={`mailto:${site.contactEmail}`} className="text-blue-600 hover:underline">
             {site.contactEmail}
