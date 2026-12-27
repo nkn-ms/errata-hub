@@ -5,6 +5,7 @@ import { IDENTICAL_WRONG_CORRECT_MESSAGE } from "@/features/report/constants/rep
 import { toIntOrNull } from "@/utils/parse";
 import { TYPE_LABELS, MEDIUM_LABELS } from "@/features/report/constants/report-labels";
 import { REPORT_LIMITS } from "@/features/report/constants/report-limits";
+import { buildAutoSummary } from "@/features/report/utils/auto-summary";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 
@@ -81,7 +82,6 @@ export function reportFieldsErrors(v: ReportFieldsValue): { field?: string; mess
       if (message) found.push({ field, message });
     }
   }
-  if (!v.title.trim()) found.push({ field: "title", message: "概要を入力してください" });
   if (isPaper) {
     for (const [field, label, value, required] of [
       ["page", "ページ番号", v.page, true],
@@ -106,8 +106,10 @@ export function reportFieldsErrors(v: ReportFieldsValue): { field?: string; mess
     if (v.wrong.trim() && v.wrong.trim() === v.correct.trim()) {
       found.push({ field: "correct", message: IDENTICAL_WRONG_CORRECT_MESSAGE });
     }
-  } else if (!v.content.trim()) {
-    found.push({ field: "content", message: "内容・提案を入力してください" });
+  } else {
+    if (!v.content.trim()) found.push({ field: "content", message: "内容・提案を入力してください" });
+    // 正誤情報の概要は任意（空なら誤・正から作る）。それ以外は必須。並びは画面と同じ（内容の下）
+    if (!v.title.trim()) found.push({ field: "title", message: "概要を入力してください" });
   }
   return found;
 }
@@ -280,36 +282,52 @@ export function MediumFields({ value, onChange }: Props) {
   );
 }
 
-// 「投稿内容」セクションの中身（概要・種別・位置・誤/正 or 内容・備考）。
+// 概要の欄。誤・正（または内容）の下に置く: 正誤情報では任意で、先に誤・正を書いてもらってから
+// 「空でもよい」と分かる並びにするため。
+// ⚠️「タイトル」と呼ばない。同じフォームに書籍の「書籍名」があり、どちらも本の題名に読める。
+//    ここは投稿の一行要約で、投稿詳細の見出しと検索に使う。
+function SummaryField({ value, onChange }: Props) {
+  const isErrataType = value.reportType === "ERRATA";
+  // 空欄のときに保存される概要。サーバーも同じ関数で作る（schema.ts の fillAutoSummary）＝見たものがそのまま保存される
+  const autoSummary = isErrataType && !value.title.trim() ? buildAutoSummary(toReportBody(value)) : null;
+
+  return (
+    <div>
+      <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+        {isErrataType ? "概要（任意）" : <>概要 <span className="text-red-700">*</span></>}
+      </label>
+      {/* 説明を置くのは、名前だけだと「タイポ」のような一語で終わりやすいため（見出しが内容を語らなくなる） */}
+      <p id="title-hint" className="mb-1 text-xs text-gray-500">
+        {isErrataType
+          ? "空欄のままにすると、誤と正から自動で作ります。"
+          : "どんな提案・内容かが一行で分かるように書いてください。"}
+      </p>
+      <input
+        id="title"
+        type="text"
+        value={value.title}
+        onChange={(e) => onChange({ title: e.target.value })}
+        maxLength={REPORT_LIMITS.title}
+        aria-describedby="title-hint title-auto title-count"
+        placeholder={isErrataType ? "例: p.58「わたし」→「私」の誤植" : "例: 第3章の図3-2に凡例があると読みやすい"}
+        className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      {isErrataType && !value.title.trim() && (
+        <p id="title-auto" className="mt-1 text-xs text-gray-600 break-all">
+          {autoSummary ? `空欄のときの概要：${autoSummary}` : "誤と正を入力すると、ここに自動で作る概要が出ます。"}
+        </p>
+      )}
+      <CharCounter id="title-count" value={value.title} max={REPORT_LIMITS.title} />
+    </div>
+  );
+}
+
+// 「投稿内容」セクションの中身（種別・位置・誤/正 or 内容・概要・備考）。
 export function ReportContentFields({ value, onChange }: Props) {
   const isErrataType = value.reportType === "ERRATA";
 
   return (
     <>
-      <div>
-        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-          概要 <span className="text-red-700">*</span>
-        </label>
-        {/* ⚠️「タイトル」と呼ばない。同じフォームに書籍の「書籍名」があり、どちらも本の題名に読める。
-            ここは投稿の一行要約で、一覧と検索でこの投稿を見分ける手がかりになる。
-            補助テキストを置くのは、名前だけだと「タイポ」のような一語で終わりやすいため
-            （そうなると投稿詳細の見出しが内容を語らなくなる）。 */}
-        <p id="title-hint" className="mb-1 text-xs text-gray-500">
-          どんな誤り・提案かが一行で分かるように書いてください。
-        </p>
-        <input
-          id="title"
-          type="text"
-          value={value.title}
-          onChange={(e) => onChange({ title: e.target.value })}
-          maxLength={REPORT_LIMITS.title}
-          aria-describedby="title-hint title-count"
-          placeholder="例: p.58「わたし」→「私」の誤植"
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <CharCounter id="title-count" value={value.title} max={REPORT_LIMITS.title} />
-      </div>
-
       <div role="group" aria-labelledby="type-label">
         <span id="type-label" className="block text-sm font-medium text-gray-700 mb-2">種別</span>
         <div className="flex flex-wrap gap-2">
@@ -484,6 +502,8 @@ export function ReportContentFields({ value, onChange }: Props) {
           <CharCounter id="content-count" value={value.content} max={REPORT_LIMITS.content} />
         </div>
       )}
+
+      <SummaryField value={value} onChange={onChange} />
 
       <div>
         <label htmlFor="note" className="block text-sm font-medium text-gray-700 mb-1">備考（任意）</label>

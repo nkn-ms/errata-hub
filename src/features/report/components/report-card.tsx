@@ -8,6 +8,7 @@ import { routes } from "@/constants/routes";
 import { formatRelativeJst } from "@/utils/format";
 import { latestPublisherComment, publisherCommentLabel } from "@/features/report/utils/publisher-comment";
 import { cn } from "@/utils/cn";
+import { formatLocation } from "@/features/report/utils/auto-summary";
 
 export function Badge({ label, className }: { label: string; className: string }) {
   return (
@@ -17,15 +18,9 @@ export function Badge({ label, className }: { label: string; className: string }
   );
 }
 
+// 書き方は自動で作る概要（utils/auto-summary.ts）と共有する＝一覧の位置と概要の位置が同じ形になる
 export function getLocationLabel(report: Report): string {
-  if (report.medium === "EBOOK") return `電子書籍 ${report.ebookLocation ?? ""}`;
-  if (report.medium === "PAPER") {
-    let label = `p.${report.page}`;
-    if (report.line) label += ` l.${report.line}`;
-    if (report.hasMultiplePages) label += " 他";
-    return label;
-  }
-  return "";
+  return formatLocation(report);
 }
 
 // 投稿の中身（誤→正 or 改善提案の本文）の共有表示。トップの表・/reports の表・スマホカードで使い回す。
