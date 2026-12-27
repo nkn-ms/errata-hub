@@ -8,13 +8,14 @@ import { AUDIT_ACTION, TARGET_TYPE } from "@/constants/audit";
 import type { ReportActionState } from "@/features/report/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { ReportBodySchema, type ReportBodyInput } from "@/features/report/schema";
-import { findReportForAuditLog, updateReportBody } from "@/features/report/db/reports";
+import { findReportForAuditLog, lockReport, updateReportBody } from "@/features/report/db/reports";
 
 // 認可の3つ目の形態（「ログイン済み かつ その投稿の投稿者」）なので services/auth は使わない。
 // ステータスは一本道なので「FORWARDED 未満」は PENDING で足りる。DISMISSED も弾く。
 //
 // ⚠️ ステータスの確認はトランザクションの**中**で行う。編集画面を開いている間に管理者が
 //    連絡済みにする競合は現実にあり、画面を出した時点の判定では送信済みの投稿を書き換えられる。
+//    確かめてから書くまでの間にも割り込めるので、先に行をロックする（= lockReport）。
 export async function updateOwnReportAction(id: string, input: ReportBodyInput): Promise<ReportActionState> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -29,6 +30,7 @@ export async function updateOwnReportAction(id: string, input: ReportBodyInput):
     }
 
     const result = await runInTransaction(async (tx) => {
+      await lockReport(id, tx);
       const before = await findReportForAuditLog(id, tx);
       if (!before) return { error: "投稿が見つかりません" };
       if (before.userId !== user.id) return { error: "この投稿を編集する権限がありません" };

@@ -75,7 +75,7 @@ test.describe("投稿のステータス更新（管理者）", () => {
 
     // 公開側の投稿詳細に反映されている（更新系が Server Action 経由でも読み取りに載ること）
     await page.goto(`/reports/${reportId}`);
-    await expect(page.getByText("修正済み")).toBeVisible();
+    await expect(page.getByText("修正済み", { exact: true })).toBeVisible();
     await expect(page.getByText(note)).toBeVisible();
 
     // 戻せることも見る（一本道のステータスを画面から巻き戻す操作は、実運用でも打ち間違いの訂正で使う）

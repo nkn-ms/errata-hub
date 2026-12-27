@@ -7,6 +7,7 @@ import { AUDIT_ACTION, TARGET_TYPE } from "@/constants/audit";
 import type { ReportActionState } from "@/features/report/types";
 import { redirect } from "next/navigation";
 import { routes } from "@/constants/routes";
+import { lockReport } from "@/features/report/db/reports";
 import { deleteReport, findReportForDeletion, removeImageFiles } from "@/features/report/db/report-deletion";
 
 type OwnReportWithdrawal =
@@ -39,6 +40,7 @@ export async function withdrawOwnReportAction(id: string): Promise<ReportActionS
     // 認可もステータスの確認もトランザクションの中で行う（updateOwnReportAction と同じ理由。画面を開いている間に
     // 管理者が連絡済みにする競合があり、画面を出した時点の判定では防げない）
     result = await runInTransaction(async (tx): Promise<OwnReportWithdrawal> => {
+      await lockReport(id, tx);
       const found = await findReportForDeletion(id, tx);
       if (!found) return { error: "投稿が見つかりません" };
       if (found.userId !== user.id) {

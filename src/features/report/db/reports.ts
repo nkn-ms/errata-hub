@@ -3,7 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { sanitizeExternalUrl } from "@/utils/external-url";
 import { mapReport } from "@/features/report/utils/mappers";
-import type { Report } from "@/features/report/types";
+import { visibleStatusChanges } from "@/features/report/utils/status-progress";
+import { formatJstDate } from "@/utils/format";
+import type { Report, ReportStatusChangeView } from "@/features/report/types";
 import type { SubmittedReport, SubmittedReportBody } from "@/features/report/schema";
 
 /**
@@ -110,6 +112,22 @@ export async function findReportById(id: string): Promise<Report | null> {
   return row === null ? null : mapReport(row);
 }
 
+/**
+ * 投稿詳細の「経過」に出すステータスの変更（古い順）。
+ * reportInclude に入れないのは、使うのが投稿詳細だけで、一覧の行にまで載せる必要が無いため。
+ */
+export async function findReportProgress(reportId: string): Promise<ReportStatusChangeView[]> {
+  const rows = await prisma.reportStatusChange.findMany({
+    where: { reportId },
+    orderBy: { createdAt: "asc" },
+  });
+  return visibleStatusChanges(rows).map((row) => ({
+    id: row.id,
+    status: row.status,
+    changedOn: formatJstDate(row.createdAt),
+  }));
+}
+
 /** 特定ユーザーの投稿一覧（最新順）。 */
 export async function findReportsByUser(userId: string): Promise<Report[]> {
   const rows = await prisma.report.findMany({
@@ -188,6 +206,18 @@ export async function createReport(params: {
     },
   });
   return { id: created.id };
+}
+
+/**
+ * 投稿の行をロックする（トランザクションが終わるまで、他の更新と削除を待たせる）。
+ *
+ * ステータスを確かめてから書く操作は、読む前にこれを呼ぶ。Postgres の既定（READ COMMITTED）では
+ * 読んだだけの行はロックされず、確かめてから書くまでの間に管理者の「連絡済み」が割り込めるため。
+ * ⚠️ `client` にはトランザクションの tx を渡す（外で呼ぶと文が終わった時点でロックが外れる）ので、既定値を置かない。
+ */
+export async function lockReport(id: string, client: Prisma.TransactionClient): Promise<void> {
+  // 生 SQL のテーブル名は @@map なしの既定（モデル名）に一致する
+  await client.$queryRaw`SELECT 1 FROM "Report" WHERE id = ${id} FOR UPDATE`;
 }
 
 /** 1件を、監査ログにそのまま残す形で引く（無ければ null）。本人の編集では、持ち主とステータスの確認にも使う。 */

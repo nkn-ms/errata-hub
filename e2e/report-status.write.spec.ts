@@ -84,6 +84,25 @@ test.describe("ステータス運用（管理者）", () => {
     await page.goto(`/reports/${reportId}`);
     // バッジのラベルだけを見る（説明文にも「正誤表に掲載」が出てくるので完全一致で指す）
     await expect(page.getByText("正誤表に掲載", { exact: true })).toBeVisible();
+    // 「経過」に、変更した日が並ぶ
+    const progress = page.getByRole("region", { name: "経過" });
+    await expect(progress.getByRole("listitem")).toHaveText([/^正誤表に掲載 \d{4}-\d{2}-\d{2}$/]);
+
+    // 未対応に戻す（押し間違いの訂正）と「経過」は消え、その後の変更だけが出る
+    await openInAdmin(page, reportId);
+    await setStatus(page, "未対応");
+    await save(page);
+    await page.goto(`/reports/${reportId}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(progress).toHaveCount(0);
+    await openInAdmin(page, reportId);
+    await setStatus(page, "連絡済み");
+    await save(page);
+    await openInAdmin(page, reportId);
+    await setStatus(page, "正誤表に掲載");
+    await save(page);
+    await page.goto(`/reports/${reportId}`);
+    await expect(progress.getByRole("listitem")).toHaveText([/^連絡済み /, /^正誤表に掲載 /]);
 
     // 一覧（/reports）の絞り込みでも引ける。まず検索で対象を絞る
     // （一覧は10件ずつのページ送りなので、投稿が増えると素の /reports には出ない）。

@@ -257,3 +257,12 @@ export function updateReportStatus(
 ) {
   return client.report.update({ where: { id }, data: update });
 }
+
+/** ステータスが変わったことを1行残す（投稿詳細の「経過」に出る）。ステータスの更新と同じトランザクションで呼ぶ。 */
+export async function recordReportStatusChange(
+  reportId: string,
+  status: Report["status"],
+  client: Prisma.TransactionClient
+): Promise<void> {
+  await client.reportStatusChange.create({ data: { reportId, status } });
+}
