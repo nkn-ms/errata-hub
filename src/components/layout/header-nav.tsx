@@ -80,12 +80,15 @@ function HamburgerIcon({ open }: { open: boolean }) {
   );
 }
 
-// ログイン済みのドロップダウン項目（管理画面＋アカウント設定＋ログアウト）。両メニューで共用。
+// ログイン済みのドロップダウン項目（管理画面＋自社の本への投稿＋アカウント設定＋ログアウト）。両メニューで共用。
 //
 // 管理画面リンクは ADMIN のときだけ出す。これは認可ではなく表示の話で、
 // /admin の砦は proxy.ts と admin/layout.tsx の requireAdminPage（services/auth.ts）が担う。
 // 一般ユーザーに出しても入れはしないが、押せないリンクはノイズなので隠す。
-function AccountMenuItems({ isAdmin, onSelect }: { isAdmin: boolean; onSelect?: () => void }) {
+// 「自社の本への投稿」も同じく、出版社の権限を持つ人にだけ出す。
+type MenuAccess = { isAdmin: boolean; hasPublisherAccess: boolean };
+
+function AccountMenuItems({ isAdmin, hasPublisherAccess, onSelect }: MenuAccess & { onSelect?: () => void }) {
   return (
     <>
       {isAdmin && (
@@ -101,6 +104,11 @@ function AccountMenuItems({ isAdmin, onSelect }: { isAdmin: boolean; onSelect?: 
           <div className="my-1 border-t border-gray-100" />
         </>
       )}
+      {hasPublisherAccess && (
+        <Link href={routes.publisherReports} onClick={onSelect} role="menuitem" className={dropdownItemClass}>
+          自社の本への投稿
+        </Link>
+      )}
       <Link href={routes.account} onClick={onSelect} role="menuitem" className={dropdownItemClass}>
         アカウント設定
       </Link>
@@ -115,7 +123,7 @@ function AccountMenuItems({ isAdmin, onSelect }: { isAdmin: boolean; onSelect?: 
 
 // デスクトップのユーザーメニュー。表示名クリックで開き、ログアウトをここに集約する
 // （主 CTA「投稿する」の真横に並べないことで誤操作を防ぐ）。
-function DesktopUserMenu({ userName, isAdmin }: { userName: string; isAdmin: boolean }) {
+function DesktopUserMenu({ userName, ...access }: { userName: string } & MenuAccess) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -145,7 +153,7 @@ function DesktopUserMenu({ userName, isAdmin }: { userName: string; isAdmin: boo
             role="menu"
             className="absolute right-0 top-full mt-2 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-lg z-20"
           >
-            <AccountMenuItems isAdmin={isAdmin} onSelect={close} />
+            <AccountMenuItems {...access} onSelect={close} />
           </div>
         </>
       )}
@@ -154,7 +162,7 @@ function DesktopUserMenu({ userName, isAdmin }: { userName: string; isAdmin: boo
 }
 
 // モバイル（sm 未満）用。ハンバーガーで全ナビ＋認証操作を1つのメニューに集約する。
-function MobileMenu({ userName, isAdmin }: { userName: string | null; isAdmin: boolean }) {
+function MobileMenu({ userName, ...access }: { userName: string | null } & MenuAccess) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const currentPath = useCurrentPath();
@@ -191,7 +199,7 @@ function MobileMenu({ userName, isAdmin }: { userName: string | null; isAdmin: b
           {userName ? (
             <>
               <span className="block px-4 py-2 text-xs text-gray-500 truncate">{userName}</span>
-              <AccountMenuItems isAdmin={isAdmin} onSelect={close} />
+              <AccountMenuItems {...access} onSelect={close} />
             </>
           ) : (
             <>
@@ -218,10 +226,13 @@ function MobileMenu({ userName, isAdmin }: { userName: string | null; isAdmin: b
 export function HeaderNav({
   userName,
   isAdmin = false,
+  hasPublisherAccess = false,
 }: {
   userName: string | null;
   /** ADMIN のときだけユーザーメニューに管理画面リンクを出す（表示の出し分けであって認可ではない） */
   isAdmin?: boolean;
+  /** 出版社の権限を持つときだけ「自社の本への投稿」を出す（同上） */
+  hasPublisherAccess?: boolean;
 }) {
   const currentPath = useCurrentPath();
   return (
@@ -242,7 +253,7 @@ export function HeaderNav({
 
       {/* デスクトップの認証状態（sm 以上） */}
       {userName ? (
-        <DesktopUserMenu userName={userName} isAdmin={isAdmin} />
+        <DesktopUserMenu userName={userName} isAdmin={isAdmin} hasPublisherAccess={hasPublisherAccess} />
       ) : (
         <>
           <Link
@@ -266,7 +277,7 @@ export function HeaderNav({
         投稿する
       </CtaLink>
 
-      <MobileMenu userName={userName} isAdmin={isAdmin} />
+      <MobileMenu userName={userName} isAdmin={isAdmin} hasPublisherAccess={hasPublisherAccess} />
     </div>
   );
 }

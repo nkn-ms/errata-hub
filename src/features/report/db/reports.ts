@@ -157,6 +157,29 @@ export async function findReportsByIsbn(isbn: string): Promise<Report[]> {
   return rows.map(mapReport);
 }
 
+/**
+ * 出版社の担当者に見せる、自社の書籍への投稿（それぞれ最新順）。
+ *
+ * 未対応は、運営者の連絡前でまだ回答できない（services/publisher-access.ts）ので除く。
+ * 却下は回答できるが、無効と判断した投稿に回答を求める理由が無いので除く。
+ * 回答済み＝その書籍の出版社の回答が1件でもある（運営者の代理記載も含む）。
+ */
+export async function findReportsForPublishers(
+  publisherIds: string[]
+): Promise<{ unanswered: Report[]; answered: Report[] }> {
+  const rows = await prisma.report.findMany({
+    where: { book: { publisherId: { in: publisherIds } }, status: { notIn: ["PENDING", "DISMISSED"] } },
+    include: reportInclude,
+    orderBy: { createdAt: "desc" },
+  });
+  const isAnswered = (row: (typeof rows)[number]) =>
+    row.publisherComments.some((comment) => comment.publisherId === row.book.publisherId);
+  return {
+    unanswered: rows.filter((row) => !isAnswered(row)).map(mapReport),
+    answered: rows.filter(isAnswered).map(mapReport),
+  };
+}
+
 /** 閲覧者がその投稿に賛同済みか。未ログインの呼び出し側は問い合わせ自体を省く。 */
 export async function hasUpvoted(reportId: string, profileId: string): Promise<boolean> {
   const upvote = await prisma.upvote.findUnique({
