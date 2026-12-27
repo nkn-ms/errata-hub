@@ -131,7 +131,7 @@ export function ReportCard({ report }: { report: Report }) {
         {/* どの本か・どこか */}
         <div className="text-base font-medium text-gray-900 truncate">{report.bookTitle}</div>
         {(editionLabel || locationLabel) && (
-          <div className="text-xs text-gray-500 tabular-nums">
+          <div className="text-sm text-gray-500 tabular-nums">
             {[editionLabel, locationLabel].filter(Boolean).join(" ・ ")}
           </div>
         )}
@@ -140,7 +140,7 @@ export function ReportCard({ report }: { report: Report }) {
         <ErrataSummary report={report} />
 
         {latestComment && (
-          <div className="text-xs text-gray-600 line-clamp-2 border-l-2 border-gray-200 pl-2">
+          <div className="text-sm text-gray-600 line-clamp-2 border-l-2 border-gray-200 pl-2">
             {publisherCommentLabel(latestComment)}: {latestComment.body}
           </div>
         )}

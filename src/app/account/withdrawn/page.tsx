@@ -13,7 +13,7 @@ export default function WithdrawnPage() {
           <p className="text-sm text-gray-600">
             ご利用ありがとうございました。アカウントとログイン情報は削除されました。
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-gray-400">
             これまでの投稿は「退会済みユーザー」の投稿として残ります。
           </p>
           <div className="pt-2">

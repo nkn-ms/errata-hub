@@ -51,7 +51,7 @@ export function StatusBadge({
           // hidden/block で出し入れする（opacity で隠すと、閉じている間もパネルの幅が
           // スクロール領域に数えられて表が横スクロールになる）
           "pointer-events-none absolute z-20 hidden w-64 rounded-md bg-gray-900 px-3 py-2 group-hover:block",
-          "text-xs font-normal leading-relaxed text-white shadow-lg whitespace-normal text-left",
+          "text-sm font-normal leading-relaxed text-white shadow-lg whitespace-normal text-left",
           tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5",
           tooltipAlign === "right" ? "right-0" : "left-0"
         )}

@@ -200,7 +200,7 @@ export default function TechPage() {
               <Box label="OpenBD / Google Books" sub="書誌データ・書影" />
             </div>
           </div>
-          <p className="mt-6 text-xs text-gray-500 leading-relaxed">
+          <p className="mt-6 text-sm text-gray-500 leading-relaxed">
             {/* 改行は JSX が半角スペースに畳むので、全角の括弧や読点の直前では折らない */}
             ブラウザからのリクエストは Vercel 上の Next.js が受け、サーバーコンポーネントや Server Action が
             Supabase（認証・データ永続化・画像の保存）と書誌 API に問い合わせます。
@@ -223,7 +223,7 @@ export default function TechPage() {
           {/* 入りきらない幅では図が切れるので、スクロールできることを言葉で示す
               （切れた端だけでは操作できると分からない）。sm 以上は 760px が収まるので出さない。 */}
           <p className="mt-2 text-xs text-gray-500 sm:hidden">図は横にスクロールできます。</p>
-          <p className="mt-6 text-xs text-gray-500 leading-relaxed">
+          <p className="mt-6 text-sm text-gray-500 leading-relaxed">
             {/* 改行は JSX が半角スペースに畳むので、全角の括弧や読点の直前では折らない */}
             主要な6つのテーブルだけを描いています。矢印は1対多の関連で、矢の先が「多」側です。
             投稿は利用者と書籍のどちらにも必ず紐づき（どちらも必須の参照）、書籍には出版社が任意で付きます。
@@ -231,7 +231,7 @@ export default function TechPage() {
             書籍から辿る形にすると、過去の発言の帰属が後から変わってしまいます。
             追記と回答はどちらも作った時点で不変で、2回目が1回目を書き換えることはありません。
           </p>
-          <p className="mt-3 text-xs text-gray-500 leading-relaxed">
+          <p className="mt-3 text-sm text-gray-500 leading-relaxed">
             画像・賛同・操作ログ・レート制限のテーブルは、関連の形を見るのに要らないので省きました。
             全11テーブルの図（自動生成）と、型・制約・その判断をした理由はリポジトリにあります。
             <a

@@ -62,7 +62,7 @@ export default async function BookDetailPage({ params }: Props) {
             {book.author && <p className="text-sm text-gray-600 mt-1">{book.author}</p>}
             {book.publisher && <p className="text-sm text-gray-500 mt-0.5">{book.publisher}</p>}
             {book.isbn && (
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-sm text-gray-400 mt-2">
                 {/* 数字だけ等幅（識別子は桁が揃うと読みやすい）。ラベルは本文書体のまま */}
                 ISBN: <span className="font-mono">{book.isbn}</span>
               </p>
@@ -135,7 +135,7 @@ export default async function BookDetailPage({ params }: Props) {
                 </div>
               </div>
               {report.status === "FIXED" && (report.fixedEdition || report.fixedPrinting) && (
-                <p className="mt-2 text-xs text-green-700">
+                <p className="mt-2 text-sm text-green-700">
                   ✅ {report.fixedEdition && `第${report.fixedEdition}版`}
                   {report.fixedEdition && report.fixedPrinting && " "}
                   {report.fixedPrinting && `第${report.fixedPrinting}刷`}
