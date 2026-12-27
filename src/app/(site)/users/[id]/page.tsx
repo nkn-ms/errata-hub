@@ -93,15 +93,15 @@ export default async function UserDetailPage({ params }: Props) {
         <div className="grid grid-cols-3 gap-4 mt-5 pt-5 border-t border-gray-100">
           <div className="text-center">
             <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-            <p className="text-xs text-gray-500">投稿数</p>
+            <p className="text-sm text-gray-500">投稿数</p>
           </div>
           <div className="text-center">
             <p className="text-2xl font-bold text-green-600">{stats.fixed}</p>
-            <p className="text-xs text-gray-500">修正済み</p>
+            <p className="text-sm text-gray-500">修正済み</p>
           </div>
           <div className="text-center">
             <p className="text-2xl font-bold text-gray-400">{stats.pending}</p>
-            <p className="text-xs text-gray-500">未対応</p>
+            <p className="text-sm text-gray-500">未対応</p>
           </div>
         </div>
 
@@ -114,7 +114,7 @@ export default async function UserDetailPage({ params }: Props) {
                 href={`https://github.com/${profile.githubUsername}`}
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-sm rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               >
                 <GitHubIcon className="w-3.5 h-3.5" />
                 {profile.githubUsername}
@@ -125,7 +125,7 @@ export default async function UserDetailPage({ params }: Props) {
                 href={`https://x.com/${profile.xUsername}`}
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-sm rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
               >
                 <XIcon className="w-3.5 h-3.5" />
                 @{profile.xUsername}

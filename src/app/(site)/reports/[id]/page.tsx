@@ -148,7 +148,7 @@ export default async function ReportDetailPage({ params }: Props) {
             {report.bookAuthor && <p className="text-base text-gray-600 mt-0.5">{report.bookAuthor}</p>}
             {report.publisher && <p className="text-base text-gray-500">{report.publisher}</p>}
             {report.isbn && (
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-sm text-gray-400 mt-1">
                 ISBN: <span className="font-mono">{report.isbn}</span>
               </p>
             )}
@@ -178,7 +178,7 @@ export default async function ReportDetailPage({ params }: Props) {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-base tabular-nums">
           {(report.edition || report.printing) && (
             <div>
-              <p className="text-xs text-gray-500 mb-0.5">版・刷</p>
+              <p className="text-sm text-gray-500 mb-0.5">版・刷</p>
               <p className="text-gray-800">
                 {report.edition && `第${report.edition}版`}
                 {report.edition && report.printing && " "}
@@ -188,7 +188,7 @@ export default async function ReportDetailPage({ params }: Props) {
           )}
           {report.medium === "PAPER" && report.page && (
             <div>
-              <p className="text-xs text-gray-500 mb-0.5">位置</p>
+              <p className="text-sm text-gray-500 mb-0.5">位置</p>
               <p className="text-gray-800">
                 p.{report.page}
                 {report.line && ` l.${report.line}`}
@@ -198,13 +198,13 @@ export default async function ReportDetailPage({ params }: Props) {
           )}
           {report.medium === "EBOOK" && report.ebookLocation && (
             <div>
-              <p className="text-xs text-gray-500 mb-0.5">位置（電子書籍）</p>
+              <p className="text-sm text-gray-500 mb-0.5">位置（電子書籍）</p>
               <p className="text-gray-800">{report.ebookLocation}</p>
             </div>
           )}
           {report.locationNote && (
             <div className="col-span-2">
-              <p className="text-xs text-gray-500 mb-0.5">補足</p>
+              <p className="text-sm text-gray-500 mb-0.5">補足</p>
               <p className="text-gray-800">{report.locationNote}</p>
             </div>
           )}
@@ -214,11 +214,11 @@ export default async function ReportDetailPage({ params }: Props) {
         {(report.wrong || report.correct) && (
           <div>
             {/* ⭐ **この画面の読ませる文字は 16px**（書籍情報・版や位置・誤/正の中身・詳細内容・備考・
-                運営者の補足、下の追記と出版社の回答、その入力欄も同じ）。ラベルは 12px のままにしてあり、
+                運営者の補足、下の追記と出版社の回答、その入力欄も同じ）。ラベルは 14px のままにしてあり、
                 **サイズの差がそのまま「見出しか本文か」の区別**になる。
                 一覧やカードは 14px の密度のままで、詳細だけ大きいのは意図的
                 ＝ここは読む場所なので、拾い読みする一覧と同じ密度にする理由が無い。 */}
-            <p className="text-xs text-gray-500 mb-2">正誤情報</p>
+            <p className="text-sm text-gray-500 mb-2">正誤情報</p>
             <div className="flex items-center gap-3">
               {/* 色は枠と小さいラベル（誤/正）だけに担わせ、内容は通常の文字色にする。
                   地・文字・枠を全部塗ると色が重なって読みにくいため（特にダーク）。
@@ -230,7 +230,7 @@ export default async function ReportDetailPage({ params }: Props) {
                   break-words と min-w-0 は長い英数字の連続で枠から溢れないようにするため */}
               {report.wrong && (
                 <div className="min-w-0 flex-1 rounded-md border border-red-300 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap break-words tabular-nums">
-                  <p className="text-xs text-red-700 mb-1">誤</p>
+                  <p className="text-sm text-red-700 mb-1">誤</p>
                   {report.wrong}
                 </div>
               )}
@@ -239,7 +239,7 @@ export default async function ReportDetailPage({ params }: Props) {
               )}
               {report.correct && (
                 <div className="min-w-0 flex-1 rounded-md border border-green-300 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap break-words tabular-nums">
-                  <p className="text-xs text-green-700 mb-1">正</p>
+                  <p className="text-sm text-green-700 mb-1">正</p>
                   {report.correct}
                 </div>
               )}
@@ -250,7 +250,7 @@ export default async function ReportDetailPage({ params }: Props) {
         {/* 内容 */}
         {report.content && (
           <div>
-            <p className="text-xs text-gray-500 mb-1">詳細内容</p>
+            <p className="text-sm text-gray-500 mb-1">詳細内容</p>
             <p className="text-base text-gray-800 whitespace-pre-wrap">{report.content}</p>
           </div>
         )}
@@ -258,7 +258,7 @@ export default async function ReportDetailPage({ params }: Props) {
         {/* 備考は投稿の一部なので、事後の追記より上に置く */}
         {report.note && (
           <div>
-            <p className="text-xs text-gray-500 mb-1">備考</p>
+            <p className="text-sm text-gray-500 mb-1">備考</p>
             <p className="text-base text-gray-700 whitespace-pre-wrap">{report.note}</p>
           </div>
         )}
@@ -269,7 +269,7 @@ export default async function ReportDetailPage({ params }: Props) {
                混ぜると、出版社が見た時点で何があったのかが読めなくなる */}
         {report.images.length > 0 && (
           <div>
-            <p className="text-xs text-gray-500 mb-2">証拠画像</p>
+            <p className="text-sm text-gray-500 mb-2">証拠画像</p>
             <div className="flex flex-wrap gap-3">
               {report.images.map((img) => (
                 <a key={img.id} href={img.imageUrl} target="_blank" rel="noopener noreferrer">
@@ -310,7 +310,7 @@ export default async function ReportDetailPage({ params }: Props) {
             （ステータスに添える説明なので、同じくステータス由来の「修正済み情報」の隣に置く） */}
         {report.statusNote && (
           <div className="rounded-md bg-gray-50 border border-gray-200 px-4 py-3">
-            <p className="text-xs text-gray-500 mb-1 font-medium">運営者からの補足</p>
+            <p className="text-sm text-gray-500 mb-1 font-medium">運営者からの補足</p>
             <p className="text-base text-gray-800 whitespace-pre-wrap">{report.statusNote}</p>
           </div>
         )}
@@ -360,7 +360,7 @@ export default async function ReportDetailPage({ params }: Props) {
                   <div className="min-w-0 flex-1">
                     <ErrataSummary report={other} />
                   </div>
-                  <span className="shrink-0 text-xs text-gray-500 tabular-nums">
+                  <span className="shrink-0 text-sm text-gray-500 tabular-nums">
                     {getEditionLocationLabel(other)}
                   </span>
                 </Link>

@@ -156,7 +156,7 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
           投稿者本人しか書けないので、誰が書いたかは出さない */}
       {addenda.length > 0 && (
         <div>
-          <p className="text-xs text-gray-500 mb-2">追記</p>
+          <p className="text-sm text-gray-500 mb-2">追記</p>
           <div className="divide-y divide-gray-100 rounded-md border border-gray-200">
             {addenda.map((addendum) => (
               <div key={addendum.id} className="px-3 py-2">
@@ -192,7 +192,7 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
             <label htmlFor="addendum" className="block text-sm font-medium text-gray-700 mb-1">
               追記する
             </label>
-            <p className="text-xs text-gray-500 mb-2">
+            <p className="text-sm text-gray-500 mb-2">
               連絡済みのため、元の内容は変更できません。補足があれば追記してください。
             </p>
             <textarea
@@ -264,13 +264,13 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
                 >
                   ファイルを選択
                 </label>
-                <p className="mt-2 text-xs text-gray-500">
+                <p className="mt-2 text-sm text-gray-500">
                   JPEG / PNG / WebP・1枚{REPORT_IMAGE_MAX_SOURCE_MB}MBまで（縮小後に
                   {REPORT_IMAGE_MAX_MB}MBを超えるものは添付できません）。あと{remaining}枚まで。
                 </p>
               </>
             ) : (
-              <p className="text-xs text-gray-500">
+              <p className="text-sm text-gray-500">
                 追記に添付できる画像は1件の投稿につき{ADDENDUM_IMAGE_MAX_COUNT}枚までです。
               </p>
             )}
@@ -283,7 +283,7 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
           <ErrorPanel errors={errors} />
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-gray-500">追記した内容は取り消せません。</p>
+            <p className="text-sm text-gray-500">追記した内容は取り消せません。</p>
             <Button type="submit" disabled={submitting} className="px-6 shrink-0">
               {submitting ? "追記中..." : "確認する"}
             </Button>
@@ -315,7 +315,7 @@ export function ReportAddenda({ reportId, initialAddenda, canAdd }: Props) {
               ))}
             </div>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-gray-500">
             追記した内容は取り消せません。元の投稿の内容は変わりません。
           </p>
           <div className="flex justify-end gap-3">

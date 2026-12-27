@@ -64,17 +64,17 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
           「一覧に載ったか」を**この領域の中**で見ないと、送る前の確認と区別が付かない */}
       {comments.length > 0 && (
         <section aria-labelledby="publisher-comments-heading">
-          <p id="publisher-comments-heading" className="text-xs text-gray-500 mb-2">
+          <p id="publisher-comments-heading" className="text-sm text-gray-500 mb-2">
             出版社からの回答
           </p>
           <div className="divide-y divide-blue-100 rounded-md border border-blue-200 bg-blue-50">
             {comments.map((comment) => (
               <div key={comment.id} className="px-3 py-2">
-                <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-blue-700">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-blue-700">
                   <span className="font-medium">{comment.publisherName}</span>
                   {/* 規約 第8条4項が運営者に課している明示義務の実体。黙って代筆しない */}
                   {comment.byAdmin && <span>（運営者が代理で記載）</span>}
-                  <span className="tabular-nums">{comment.createdAt}</span>
+                  <span className="text-xs tabular-nums">{comment.createdAt}</span>
                 </p>
                 {/* 本文は 16px（投稿本体と揃える。理由は reports/[id]/page.tsx のコメント） */}
                 <p className="mt-0.5 text-base text-blue-900 whitespace-pre-wrap">{comment.body}</p>
@@ -96,7 +96,7 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
             >
               出版社として回答する
             </label>
-            <p className="text-xs text-gray-500 mb-2">
+            <p className="text-sm text-gray-500 mb-2">
               {commentAs.byAdmin
                 ? `${commentAs.publisherName} の回答を、運営者が代理で記載します。代理記載であることは公開ページに表示されます。`
                 : `${commentAs.publisherName} として回答できます。`}
@@ -124,7 +124,7 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
           <ErrorPanel errors={errors} />
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-gray-500">回答した内容は取り消せません。</p>
+            <p className="text-sm text-gray-500">回答した内容は取り消せません。</p>
             <Button type="submit" disabled={submitting} className="px-6 shrink-0">
               {submitting ? "送信中..." : "確認する"}
             </Button>
@@ -141,7 +141,7 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
         <div className="space-y-4 rounded-lg bg-white p-6">
           <h2 className="text-base font-semibold text-gray-900">この内容で回答します</h2>
           {commentAs && (
-            <p className="text-xs text-gray-500">
+            <p className="text-sm text-gray-500">
               {commentAs.publisherName}
               {commentAs.byAdmin && "（運営者が代理で記載）"}
             </p>
@@ -149,7 +149,7 @@ export function PublisherComments({ reportId, initialComments, commentAs }: Prop
           <p className="rounded-md border border-gray-200 px-3 py-2 text-base text-gray-800 whitespace-pre-wrap">
             {body}
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-gray-500">
             回答した内容は取り消せません。公開ページに表示されます。
           </p>
           <div className="flex justify-end gap-3">
