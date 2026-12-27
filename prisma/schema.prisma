@@ -331,7 +331,7 @@ model ReportImage {
 // 期限切れ行は pg_cron ジョブ delete-old-rate-limits が削除する
 // （AuditLog の90日削除と同じ方式＝リポジトリ管理外。登録SQLは docs/dev-environment.md §9）
 model RateLimit {
-  key         String   // "<動作>:<ユーザーID>"（組み立ては src/services/rate-limit.ts の rateLimitKey）
+  key         String   // "<動作>:<ユーザーID>"。ログイン前の操作は "<動作>:<IPアドレス>"（組み立ては src/services/rate-limit.ts の rateLimitKey）
   windowStart DateTime // ウィンドウ（回数を数える時間の区切り）の開始時刻。現在時刻をウィンドウ幅で切り捨てた値なので、同じ区切りのリクエストが1行に集まる
   count       Int      // そのウィンドウで受け付けた回数。上限超過後も加算し続ける（判定は count <= limit）
 
