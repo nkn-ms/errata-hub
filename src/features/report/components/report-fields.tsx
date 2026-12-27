@@ -255,7 +255,7 @@ export function MediumFields({ value, onChange }: Props) {
           ))}
         </div>
         {value.medium === "EBOOK" && (
-          <p className="mt-2 text-xs text-blue-600">
+          <p className="mt-2 text-sm text-blue-600">
             電子書籍は出版社の修正で内容が更新されることがあります。ダウンロード・更新した時期が分かれば備考に記載してください。
           </p>
         )}
@@ -275,7 +275,7 @@ export function MediumFields({ value, onChange }: Props) {
               <NumberField id="printing" value={value.printing} onChange={(printing) => onChange({ printing })} placeholder="例: 2" />
             </div>
           </div>
-          <p className="mt-1.5 text-xs text-gray-400">版・刷は奥付（本の最後のページ）に記載されています。</p>
+          <p className="mt-1.5 text-sm text-gray-400">版・刷は奥付（本の最後のページ）に記載されています。</p>
         </div>
       )}
     </>
@@ -297,7 +297,7 @@ function SummaryField({ value, onChange }: Props) {
         {isErrataType ? "概要（任意）" : <>概要 <span className="text-red-700">*</span></>}
       </label>
       {/* 説明を置くのは、名前だけだと「タイポ」のような一語で終わりやすいため（見出しが内容を語らなくなる） */}
-      <p id="title-hint" className="mb-1 text-xs text-gray-500">
+      <p id="title-hint" className="mb-1 text-sm text-gray-500">
         {isErrataType
           ? "空欄のままにすると、誤と正から自動で作ります。"
           : "どんな提案・内容かが一行で分かるように書いてください。"}
@@ -313,7 +313,7 @@ function SummaryField({ value, onChange }: Props) {
         className="w-full border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       {isErrataType && !value.title.trim() && (
-        <p id="title-auto" className="mt-1 text-xs text-gray-600 break-all">
+        <p id="title-auto" className="mt-1 text-sm text-gray-600 break-all">
           {autoSummary ? `空欄のときの概要：${autoSummary}` : "誤と正を入力すると、ここに自動で作る概要が出ます。"}
         </p>
       )}
@@ -378,7 +378,7 @@ export function ReportContentFields({ value, onChange }: Props) {
               この案内と下の placeholder は同じ文言で揃える（placeholder は入力を始めると消えるので、
               実際に効き続けるのはこちら）。 */}
           {value.hasMultiplePages && (
-            <p className="text-xs text-blue-600 -mt-1">
+            <p className="text-sm text-blue-600 -mt-1">
               ページ範囲を位置備考に入力してください（例: p.58〜60、または p.70, p.101）
             </p>
           )}
@@ -463,7 +463,7 @@ export function ReportContentFields({ value, onChange }: Props) {
                 onClick={() => onChange({ correct: value.wrong })}
                 disabled={!value.wrong.trim() || value.correct.length > 0}
                 variant="secondary"
-                className="bg-white px-2 py-0.5 text-xs text-gray-700"
+                className="bg-white px-2 py-0.5 text-sm text-gray-700"
               >
                 誤の内容をコピー
               </Button>

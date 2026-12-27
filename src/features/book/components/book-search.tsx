@@ -274,7 +274,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
   return (
     <div ref={wrapperRef} className="space-y-2">
       {/* モード切替 */}
-      <div className="flex gap-3 text-xs">
+      <div className="flex gap-3 text-sm">
         {(["isbn", "api"] as Mode[]).map((m) => {
           const labels = { isbn: "ISBNで検索（推奨）", api: "タイトルで検索" };
           return (
@@ -357,8 +357,8 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
                     )}
                     <div className="min-w-0">
                       <div className="text-base font-medium text-gray-900 line-clamp-1">{book.title}</div>
-                      <div className="text-xs text-gray-500 line-clamp-1">{book.author}</div>
-                      <div className="text-xs text-gray-400">{book.publisher}</div>
+                      <div className="text-sm text-gray-500 line-clamp-1">{book.author}</div>
+                      <div className="text-sm text-gray-400">{book.publisher}</div>
                     </div>
                   </button>
                 ))}
@@ -377,12 +377,12 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
           {/* role="alert" が必要。フォーカスは入力欄に残るので、これが無いと失敗が伝わらない。
               「見つかりません」（候補0件）と違い、こちらは検索そのものが失敗している。 */}
           {searchError && (
-            <p role="alert" className="text-xs text-red-700">
+            <p role="alert" className="text-sm text-red-700">
               {searchError}
             </p>
           )}
 
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-gray-400">
             目的の本が見つからない場合は
             <button type="button" onClick={() => switchMode("isbn")} className="text-blue-600 underline mx-1">ISBNで検索</button>
             をお試しください。
@@ -397,10 +397,10 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
               )}
               <div className="min-w-0">
                 <div className="text-base font-semibold text-gray-900">{selected.title}</div>
-                <div className="text-xs text-gray-600 mt-0.5">{selected.author}</div>
-                <div className="text-xs text-gray-500">{selected.publisher}</div>
+                <div className="text-sm text-gray-600 mt-0.5">{selected.author}</div>
+                <div className="text-sm text-gray-500">{selected.publisher}</div>
                 {selected.isbn && (
-                  <div className="text-xs text-gray-400 mt-0.5">
+                  <div className="text-sm text-gray-400 mt-0.5">
                     ISBN: <span className="font-mono">{selected.isbn}</span>
                   </div>
                 )}
@@ -412,7 +412,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
 
       {mode === "isbn" && (
         <div className="space-y-2">
-          <p className="text-xs text-gray-500">ISBNは書籍の裏表紙や奥付に記載されています（13桁または10桁）。ISBNがわかる場合はこちらの方が正確なデータを取得できます。</p>
+          <p className="text-sm text-gray-500">ISBNは書籍の裏表紙や奥付に記載されています（13桁または10桁）。ISBNがわかる場合はこちらの方が正確なデータを取得できます。</p>
           <div className="flex gap-2">
             <input
               // 上のタイトル検索の入力欄と同じ id（mode で排他的に描画される。理由はそちらのコメント）。
@@ -436,7 +436,7 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
             </Button>
           </div>
           {isbnError && (
-            <p role="alert" className="text-xs text-red-700">
+            <p role="alert" className="text-sm text-red-700">
               {isbnError}
             </p>
           )}
@@ -449,10 +449,10 @@ export function BookSearch({ onSelect, labelledBy }: Props) {
               )}
               <div className="min-w-0">
                 <div className="text-base font-semibold text-gray-900">{selected.title}</div>
-                <div className="text-xs text-gray-600 mt-0.5">{selected.author}</div>
-                <div className="text-xs text-gray-500">{selected.publisher}</div>
+                <div className="text-sm text-gray-600 mt-0.5">{selected.author}</div>
+                <div className="text-sm text-gray-500">{selected.publisher}</div>
                 {selected.isbn && (
-                  <div className="text-xs text-gray-400 mt-0.5">
+                  <div className="text-sm text-gray-400 mt-0.5">
                     ISBN: <span className="font-mono">{selected.isbn}</span>
                   </div>
                 )}

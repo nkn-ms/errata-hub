@@ -463,23 +463,23 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
                 )}
                 <div className="min-w-0">
                   <div className="text-base font-semibold text-gray-900">{book.title}</div>
-                  <div className="text-xs text-gray-600 mt-0.5">{book.author}</div>
-                  <div className="text-xs text-gray-500">{book.publisher}</div>
+                  <div className="text-sm text-gray-600 mt-0.5">{book.author}</div>
+                  <div className="text-sm text-gray-500">{book.publisher}</div>
                   {book.isbn && (
-                    <div className="text-xs text-gray-400 mt-0.5">
+                    <div className="text-sm text-gray-400 mt-0.5">
                       ISBN: <span className="font-mono">{book.isbn}</span>
                     </div>
                   )}
                 </div>
               </div>
               {/* 誤って別の本のページから来ても詰まないよう、検索し直す導線は残す */}
-              <Link href={routes.submit} className="text-xs text-blue-600 hover:underline">
+              <Link href={routes.submit} className="text-sm text-blue-600 hover:underline">
                 別の本を選ぶ
               </Link>
             </div>
           ))}
           {knownErratumUrl && (
-            <p className="mt-2 rounded-md bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-blue-900">
+            <p className="mt-2 rounded-md bg-blue-50 border border-blue-200 px-3 py-2 text-sm text-blue-900">
               この本には公式の正誤表があります。
               <a
                 href={knownErratumUrl}
@@ -512,7 +512,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
         {knownErratumUrl ? (
           <div>
             <span className="block text-sm font-medium text-gray-700 mb-1">公式の正誤表URL</span>
-            <p className="text-xs text-gray-500">
+            <p className="text-sm text-gray-500">
               この本には登録済みの{" "}
               <a
                 href={knownErratumUrl}
@@ -530,7 +530,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
             <label htmlFor="reported-erratum-url" className="block text-sm font-medium text-gray-700 mb-1">
               公式の正誤表URL（任意）
             </label>
-            <p className="text-xs text-gray-500 mb-2">
+            <p className="text-sm text-gray-500 mb-2">
               確認した正誤表のURLを登録してください。管理者が正規のURLであることを確認のうえ、書籍ページに
               公式リンクとして掲載します。
             </p>
@@ -556,7 +556,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
               まとめて並べると読む塊が大きくなり、いちばん読ませたい1文目が埋もれるため。
               ⚠️ 「任意」はラベルが言っているのでここでは繰り返さない。また対応の早さなど
                  運営が保証できないことは書かない（誇張しない） */}
-          <p className="text-xs text-gray-500 mb-2">
+          <p className="text-sm text-gray-500 mb-2">
             該当箇所の画像があると出版社が確認しやすくなります。
           </p>
           {images.length < REPORT_IMAGE_MAX_COUNT && (
@@ -584,7 +584,7 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
               >
                 ファイルを選択
               </label>
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-sm text-gray-500">
                 該当箇所が分かる画像や、指摘の根拠となる資料を、指摘に必要な範囲で添付してください
                 （JPEG / PNG / WebP・1枚{REPORT_IMAGE_MAX_SOURCE_MB}MBまで）。大きい画像は自動で縮小され、
                 縮小後に{REPORT_IMAGE_MAX_MB}MBを超えるものは添付できません。

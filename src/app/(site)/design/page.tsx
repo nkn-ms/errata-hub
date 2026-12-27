@@ -55,8 +55,8 @@ const TYPE_SCALE: { className: string; token: string; px: string; role: string }
   { className: "text-xl font-bold", token: "text-xl", px: "20px", role: "詳細ページ・管理画面・結果画面の見出し" },
   { className: "text-lg font-semibold", token: "text-lg", px: "18px", role: "節の見出し" },
   { className: "text-base font-semibold", token: "text-base", px: "16px", role: "本文・入力欄・カードの小見出し" },
-  { className: "text-sm", token: "text-sm", px: "14px", role: "ラベル・ボタン・補足の説明" },
-  { className: "text-xs", token: "text-xs", px: "12px", role: "補助（日付・短縮 ID・注記）" },
+  { className: "text-sm", token: "text-sm", px: "14px", role: "ラベル・ボタン・入力の説明・エラー" },
+  { className: "text-xs", token: "text-xs", px: "12px", role: "読まなくても困らないもの（日付・文字数・バッジ・短縮 ID）" },
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -133,7 +133,7 @@ export default function DesignPage() {
               <p>
                 既定の <code className="text-sm">gray-400</code> は白地で <strong>2.60:1</strong>{" "}
                 しかなく、これを当てていた補助文字（投稿日・短縮 ID・ISBN・注記）が WCAG AA の 4.5:1
-                を割っていました。文字はどれも 12px なので、大きい文字の緩和（3:1）も使えません。
+                を割っていました。文字はどれも 14px 以下なので、大きい文字の緩和（3:1）も使えません。
               </p>
               <p>
                 計算した結果、<strong>AA を満たす最も薄いグレーは実質 gray-500</strong>{" "}
@@ -184,7 +184,7 @@ export default function DesignPage() {
               ))}
             </ul>
             <p className="mt-4 text-base text-gray-600">
-              本文と入力欄は 16px、ラベルやボタンは 14px、注記は 12px です。12px は 4.5:1 を満たす色でしか使えないため、
+              本文と入力欄は 16px、ラベルやボタン、入力の説明とエラーは 14px です。12px は日付や文字数のように、読まなくても困らないものだけに使います。12px は 4.5:1 を満たす色でしか使えないため、
               このサイズに使えるグレーは上で決めた下限（gray-400 = 500 相当）までに限られます。
               段の間は太さ（<code className="text-sm">font-semibold</code> /{" "}
               <code className="text-sm">font-bold</code>）で差を付け、段そのものは増やしていません。

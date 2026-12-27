@@ -205,9 +205,9 @@ export function ReportEditForm({ reportId, book, initialFields, initialImages }:
             )}
             <div className="min-w-0">
               <div className="text-base font-semibold text-gray-900">{book.title}</div>
-              <div className="text-xs text-gray-600 mt-0.5">{book.author}</div>
-              <div className="text-xs text-gray-500">{book.publisher}</div>
-              <div className="text-xs text-gray-400 mt-0.5">
+              <div className="text-sm text-gray-600 mt-0.5">{book.author}</div>
+              <div className="text-sm text-gray-500">{book.publisher}</div>
+              <div className="text-sm text-gray-400 mt-0.5">
                 ISBN: <span className="font-mono">{book.isbn}</span>
               </div>
             </div>
@@ -227,7 +227,7 @@ export function ReportEditForm({ reportId, book, initialFields, initialImages }:
           <p className="block text-sm font-medium text-gray-700 mb-1">
             画像（任意・{REPORT_IMAGE_MAX_COUNT}枚まで）
           </p>
-          <p className="text-xs text-gray-500 mb-2">
+          <p className="text-sm text-gray-500 mb-2">
             追加・削除はどちらも「更新する」で確定します。
           </p>
 
@@ -319,7 +319,7 @@ export function ReportEditForm({ reportId, book, initialFields, initialImages }:
               >
                 ファイルを選択
               </label>
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-sm text-gray-500">
                 該当箇所が分かる画像や、指摘の根拠となる資料を、指摘に必要な範囲で添付してください
                 （JPEG / PNG / WebP・1枚{REPORT_IMAGE_MAX_SOURCE_MB}MBまで）。大きい画像は自動で縮小され、
                 縮小後に{REPORT_IMAGE_MAX_MB}MBを超えるものは添付できません。
