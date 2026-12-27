@@ -39,6 +39,7 @@ import {
 import { ImageZoomPreview } from "@/features/report/components/report-image-zoom-preview";
 import { Button } from "@/components/ui/button";
 import { ExternalLinkMark } from "@/components/ui/external-link-mark";
+import { buildAutoSummary } from "@/features/report/utils/auto-summary";
 
 type BookData = {
   googleBooksId: string;
@@ -342,7 +343,6 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
               </SummaryRow>
             )}
 
-            <SummaryRow label="概要">{pending.title}</SummaryRow>
             <SummaryRow label="種別">{TYPE_LABELS[pending.type]}</SummaryRow>
 
             {pending.medium === "PAPER" && (
@@ -370,6 +370,11 @@ export function ReportForm({ book, bookPicker, knownErratumUrl = null, authorNam
             ) : (
               <SummaryRow label="内容・提案">{pending.content}</SummaryRow>
             )}
+
+            {/* 並びは入力画面と同じ（誤・正 or 内容の下）。空なら保存のときに作る概要を見せる（サーバーも同じ関数） */}
+            <SummaryRow label="概要">
+              {pending.title.trim() ? pending.title : `${buildAutoSummary(pending) ?? ""}（自動で作成）`}
+            </SummaryRow>
 
             {pending.note && <SummaryRow label="備考">{pending.note}</SummaryRow>}
             {pending.reportedErratumUrl && (

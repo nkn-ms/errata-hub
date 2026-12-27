@@ -2,6 +2,7 @@ import { z } from "zod";
 import { BOOK_LIMITS, REPORT_LIMITS } from "@/features/report/constants/report-limits";
 import { IDENTICAL_WRONG_CORRECT_MESSAGE } from "@/features/report/constants/report-messages";
 import { sanitizeExternalUrl } from "@/utils/external-url";
+import { buildAutoSummary } from "@/features/report/utils/auto-summary";
 
 /**
  * **投稿の入力を検査するスキーマ。** `actions/` から出してあるのは2つの理由から:
@@ -61,7 +62,8 @@ const limited = (max: number, label: string) =>
 const reportBodyShape = {
   edition: z.number().int().positive().nullable().optional(),
   printing: z.number().int().positive().nullable().optional(),
-  title: limited(REPORT_LIMITS.title, "概要").min(1, "概要を入力してください"),
+  // 正誤情報では任意（空なら下の fillAutoSummary が誤・正から作る）。それ以外の種別は refineReportBody で必須
+  title: limited(REPORT_LIMITS.title, "概要"),
   type: z.enum(["ERRATA", "SUGGESTION", "OTHER"]),
   medium: z.enum(["PAPER", "EBOOK", "OTHER"]),
   page: z.number().int().positive().nullable().optional(),
@@ -94,8 +96,14 @@ function refineReportBody(data: z.infer<typeof ReportBodyBase>, ctx: z.Refinemen
     if (data.wrong && data.correct && data.wrong === data.correct) {
       ctx.addIssue({ code: "custom", path: ["correct"], message: IDENTICAL_WRONG_CORRECT_MESSAGE });
     }
-  } else if (!data.content?.trim()) {
-    ctx.addIssue({ code: "custom", path: ["content"], message: "内容・提案を入力してください" });
+  } else {
+    if (!data.content?.trim()) {
+      ctx.addIssue({ code: "custom", path: ["content"], message: "内容・提案を入力してください" });
+    }
+    // 改善提案・その他は誤・正が無く、自動で作れないので必須
+    if (!data.title) {
+      ctx.addIssue({ code: "custom", path: ["title"], message: "概要を入力してください" });
+    }
   }
   if (data.medium === "PAPER" && data.edition == null) {
     ctx.addIssue({ code: "custom", path: ["edition"], message: "版を入力してください" });
@@ -109,6 +117,13 @@ function refineReportBody(data: z.infer<typeof ReportBodyBase>, ctx: z.Refinemen
   if (data.medium === "OTHER" && !data.locationNote?.trim()) {
     ctx.addIssue({ code: "custom", path: ["locationNote"], message: "位置メモを入力してください" });
   }
+}
+
+// 正誤情報で概要が空なら、誤・正と位置から作って埋める（保存される概要は必ず空でない）。
+// 新規投稿と本人の編集の両方で通る。概要に何か入っていれば触らない＝本人が書いたものを上書きしない
+function fillAutoSummary<T extends z.infer<typeof ReportBodyBase>>(data: T): T {
+  if (data.title || data.type !== "ERRATA") return data;
+  return { ...data, title: buildAutoSummary(data) ?? "" };
 }
 
 export const ReportSchema = z.object({
@@ -128,9 +143,9 @@ export const ReportSchema = z.object({
       message: "正誤表のURLは http:// または https:// から始まる正しいURLを入力してください",
     });
   }
-});
+}).transform(fillAutoSummary);
 
-export const ReportBodySchema = ReportBodyBase.superRefine(refineReportBody);
+export const ReportBodySchema = ReportBodyBase.superRefine(refineReportBody).transform(fillAutoSummary);
 export type ReportBodyInput = z.input<typeof ReportBodySchema>;
 // 検査を通った本文（投稿者の編集）
 export type SubmittedReportBody = z.output<typeof ReportBodySchema>;

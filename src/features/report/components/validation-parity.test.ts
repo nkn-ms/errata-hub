@@ -43,13 +43,15 @@ const ACCEPTED: [string, ReportFieldsValue][] = [
   ["電子書籍・位置が埋まっている", fields({ ...PAPER_ERRATA, medium: "EBOOK", ebookLocation: "第3章 位置1200" })],
   ["その他の媒体・位置メモが埋まっている", fields({ ...PAPER_ERRATA, medium: "OTHER", locationNote: "付録の図2" })],
   ["紙で刷・行が空（どちらも任意）", fields({ ...PAPER_ERRATA, printing: "", line: "" })],
+  // 正誤情報の概要は任意（空なら誤・正から作る）
+  ["正誤情報で概要が空", fields({ ...PAPER_ERRATA, title: "" })],
   // 媒体を切り替えた後に前の入力が残っていても、toReportBody が関係ない欄を null に落とす
   ["電子に切り替えた後も紙の欄に入力が残っている", fields({ ...PAPER_ERRATA, medium: "EBOOK", ebookLocation: "位置1200" })],
 ];
 
 /** 画面が弾く入力。サーバーも同じ欄・同じ文言で弾かなければならない。 */
 const REJECTED: [string, ReportFieldsValue, string][] = [
-  ["概要が空", fields({ ...PAPER_ERRATA, title: "" }), "title"],
+  ["提案なのに概要が空", fields({ ...PAPER_ERRATA, reportType: "SUGGESTION", content: "こうした方が読みやすい", title: "" }), "title"],
   ["誤植なのに誤が空", fields({ ...PAPER_ERRATA, wrong: "" }), "wrong"],
   ["誤植なのに正が空", fields({ ...PAPER_ERRATA, correct: "" }), "correct"],
   ["誤と正が同じ", fields({ ...PAPER_ERRATA, wrong: "同じ文", correct: "同じ文" }), "correct"],
@@ -88,5 +90,17 @@ describe("画面とサーバーの検査が一致する", () => {
     expect(clientError).toBeDefined();
     // 文言が食い違うと、利用者には別の問題が起きたように見える
     expect(clientError?.message).toBe(serverIssue?.message);
+  });
+});
+
+describe("正誤情報で概要が空なら、画面で見せた概要がそのまま保存される", () => {
+  it("サーバーの出力の概要が、誤・正と位置から作ったものになる", () => {
+    const parsed = ReportBodySchema.parse(toReportBody(fields({ ...PAPER_ERRATA, title: "" })));
+    expect(parsed.title).toBe("p.42「誤った記述」→「正しい記述」");
+  });
+
+  it("概要に何か入っていれば触らない", () => {
+    const parsed = ReportBodySchema.parse(toReportBody(PAPER_ERRATA));
+    expect(parsed.title).toBe("誤植があります");
   });
 });

@@ -58,19 +58,18 @@ test.describe("投稿フォーム（書き込み）", () => {
     await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page.getByText(BOOK_B.title)).toBeVisible();
 
-    // 何も入れずに投稿＝紙の必須（版・ページ）＋概要＋誤＋正 の5件が一度に出る
+    // 何も入れずに投稿＝紙の必須（版・ページ）＋誤＋正 の4件が一度に出る（正誤情報の概要は任意）
     await page.getByRole("button", { name: "確認する" }).click();
 
     // ⚠️ Next.js が挿入するルートアナウンサー（#__next-route-announcer__）も role="alert" なので、
     //    フォーム内に限定して指す（素の getByRole("alert") は2件に当たって strict mode 違反になる）
     const summary = page.locator('form [role="alert"]');
     await expect(summary).toBeVisible();
-    await expect(summary).toContainText("5件の入力を直してください");
-    // 並び順は画面の並び（版 → 概要 → ページ番号 → 誤 → 正）。全項目がリンクであること
-    await expect(summary.getByRole("link")).toHaveCount(5);
+    await expect(summary).toContainText("4件の入力を直してください");
+    // 並び順は画面の並び（版 → ページ番号 → 誤 → 正）。全項目がリンクであること
+    await expect(summary.getByRole("link")).toHaveCount(4);
     await expect(summary.getByRole("listitem")).toHaveText([
       "版を入力してください",
-      "概要を入力してください",
       "ページ番号を入力してください",
       "誤（該当箇所）を入力してください",
       "正（正しい内容）を入力してください",
@@ -83,7 +82,6 @@ test.describe("投稿フォーム（書き込み）", () => {
     // 直した項目は消え、残りだけが出る（1件になったら箇条書きにしない）
     await page.getByLabel("ページ番号").fill("42");
     await page.getByLabel(/^版/).fill("1");
-    await page.getByLabel("概要").fill("E2Eエラー集約の確認");
     await page.getByLabel("誤（該当箇所）").fill("誤った文");
     await page.getByRole("button", { name: "確認する" }).click();
     await expect(summary).toHaveText("正（正しい内容）を入力してください");
@@ -223,6 +221,64 @@ test.describe("投稿フォーム（書き込み）", () => {
     adminPage.once("dialog", (dialog) => dialog.accept());
     await adminPage.getByRole("button", { name: "削除", exact: true }).click();
     // 削除アクションは成功時に一覧へ redirect する
+    await adminPage.waitForURL(/\/admin\/reports$/);
+    await adminContext.close();
+  });
+
+  test("正誤情報は概要を空のまま投稿でき、画面で見せた概要がそのまま見出しになる", async ({ page, browser }) => {
+    // 誤は検索で引くための一意な短い文（20文字以内＝自動の概要に全文が入る）
+    const uniqueWrong = `自動概要${Date.now() % 1_000_000}`;
+    const expectedSummary = `p.42「${uniqueWrong}」→「直した文」`;
+
+    await login(page, READER);
+    await mockBookApis(page);
+    await page.goto("/submit");
+    await page.getByPlaceholder("例: 9784873116860", { exact: true }).fill(BOOK_B.isbn);
+    await page.getByRole("button", { name: "検索", exact: true }).click();
+    await expect(page.getByText(BOOK_B.title)).toBeVisible();
+
+    // 正誤情報の概要は任意。誤・正が空のうちは、何が出るかの案内だけ
+    await expect(page.getByLabel("概要（任意）")).toHaveValue("");
+    const autoHint = page.locator("#title-auto");
+    await expect(autoHint).toHaveText("誤と正を入力すると、ここに自動で作る概要が出ます。");
+
+    await page.getByPlaceholder("例: 1", { exact: true }).fill("1"); // 版
+    await page.getByPlaceholder("例: 58", { exact: true }).fill("42"); // ページ番号
+    await page.getByPlaceholder("誤りのある文章をそのまま入力してください").fill(uniqueWrong);
+    await page.getByPlaceholder("正しいと思われる内容を入力してください").fill("直した文");
+    // 打った内容から、その場で概要ができる
+    await expect(autoHint).toHaveText(`空欄のときの概要：${expectedSummary}`);
+
+    // 自分で書けば案内は消える（書いたものが使われる）。消せばまた出る
+    await page.getByLabel("概要（任意）").fill("自分で書いた概要");
+    await expect(autoHint).toHaveCount(0);
+    await page.getByLabel("概要（任意）").fill("");
+    await expect(autoHint).toBeVisible();
+
+    // 改善提案に切り替えると必須に変わり、自動の概要は出ない
+    await page.getByRole("button", { name: "改善提案", exact: true }).click();
+    await expect(page.getByLabel("概要 *")).toBeVisible();
+    await expect(autoHint).toHaveCount(0);
+    await page.getByRole("button", { name: "正誤情報", exact: true }).click();
+
+    // 確認画面にも、作られる概要を「自動で作成」と添えて見せる
+    await page.getByRole("button", { name: "確認する" }).click();
+    await expect(page.getByRole("definition").filter({ hasText: `${expectedSummary}（自動で作成）` })).toBeVisible();
+
+    await page.getByRole("button", { name: "投稿する" }).click();
+    await page.waitForURL(/\/$/);
+
+    // 保存された概要が、確認画面で見せたものと同じ（投稿詳細の見出し）
+    const reportId = await openReportByTitle(page, uniqueWrong);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(expectedSummary);
+
+    // 後片付け（上の投稿テストと同じ）
+    const adminContext = await browser.newContext();
+    const adminPage = await adminContext.newPage();
+    await login(adminPage, ADMIN);
+    await adminPage.goto(`/admin/reports/${reportId}`);
+    adminPage.once("dialog", (dialog) => dialog.accept());
+    await adminPage.getByRole("button", { name: "削除", exact: true }).click();
     await adminPage.waitForURL(/\/admin\/reports$/);
     await adminContext.close();
   });
