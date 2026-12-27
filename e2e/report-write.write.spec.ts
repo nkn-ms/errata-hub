@@ -272,6 +272,14 @@ test.describe("投稿フォーム（書き込み）", () => {
     const reportId = await openReportByTitle(page, uniqueWrong);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(expectedSummary);
 
+    // 編集で正を直すと、見出しも直した後の内容に変わる（自動の概要は編集画面では空欄に戻る）
+    await page.getByRole("link", { name: "投稿を編集する" }).click();
+    await expect(page.getByLabel("概要（任意）")).toHaveValue("");
+    await page.getByPlaceholder("正しいと思われる内容を入力してください").fill("もう一度直した文");
+    await page.getByRole("button", { name: "更新する" }).click();
+    await page.waitForURL(new RegExp(`/reports/${reportId}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`p.42「${uniqueWrong}」→「もう一度直した文」`);
+
     // 後片付け（上の投稿テストと同じ）
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();

@@ -1,5 +1,6 @@
 import type { ReportFieldsValue } from "@/features/report/components/report-fields";
 import type { Report } from "@/features/report/types";
+import { buildAutoSummary } from "@/features/report/utils/auto-summary";
 
 // 表示用の投稿（DTO = types.ts の Report）を編集フォームの初期値に落とす。
 //
@@ -17,6 +18,13 @@ type ReportFields = Pick<
 
 const numberToField = (value: number | undefined) => (value === undefined ? "" : String(value));
 
+// 自動で作った概要は空欄に戻す。入れたままだと本人が書いた概要として扱われ、誤・正や位置を直しても
+// 見出しが直す前の内容のまま残る。空欄なら、保存のときに直した後の内容から作り直される（schema.ts の fillAutoSummary）。
+function titleToField(report: ReportFields): string {
+  const isAuto = report.type === "ERRATA" && report.title === buildAutoSummary(report);
+  return isAuto ? "" : report.title;
+}
+
 export function toReportFieldsValue(report: ReportFields): ReportFieldsValue {
   return {
     edition: numberToField(report.edition),
@@ -29,7 +37,7 @@ export function toReportFieldsValue(report: ReportFields): ReportFieldsValue {
     hasMultiplePages: report.hasMultiplePages ?? false,
     locationNote: report.locationNote ?? "",
     ebookLocation: report.ebookLocation ?? "",
-    title: report.title,
+    title: titleToField(report),
     wrong: report.wrong ?? "",
     correct: report.correct ?? "",
     content: report.content ?? "",
