@@ -29,6 +29,9 @@ export type PublisherCommentView = {
   createdAt: string;
 };
 
+/** 投稿詳細の「経過」の1行。changedOn は表示用に整形済み（JST・日付）。 */
+export type ReportStatusChangeView = { id: string; status: ReportStatus; changedOn: string };
+
 // クライアントへ渡す表示用の Report。type / medium / status は Prisma enum 値のまま持ち、
 // 日本語ラベルは constants/report-labels.ts・report-status.ts で表示直前に引く。
 export type Report = {

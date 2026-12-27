@@ -23,6 +23,9 @@ const { prismaMock, getUserMock, checkRateLimitMock, createAuditLogMock, PrismaC
     reportImage: { findUnique: vi.fn(), delete: vi.fn() },
     reportAddendum: { create: vi.fn(), findUnique: vi.fn(), delete: vi.fn() },
     upvote: { create: vi.fn(), deleteMany: vi.fn(), count: vi.fn() },
+    reportStatusChange: { create: vi.fn() },
+    // lockReport（SELECT … FOR UPDATE）
+    $queryRaw: vi.fn(),
   };
   return {
     prismaMock: {
@@ -193,6 +196,26 @@ describe("updateReportStatusAction（ステータス更新のバリデーショ�
     expect(prismaMock.$transaction).toHaveBeenCalledOnce();
     const [, tx] = createAuditLogMock.mock.calls[0];
     expect(tx).toBeDefined();
+  });
+
+  it("ステータスが変わったら、変更の記録を1行残す", async () => {
+    prismaMock.report.findUnique.mockResolvedValue({ id: "r1", status: "PENDING" });
+    prismaMock.report.update.mockResolvedValue({ id: "r1", status: "FORWARDED" });
+
+    await updateReportStatusAction("r1", { status: "FORWARDED" });
+
+    expect(prismaMock.reportStatusChange.create).toHaveBeenCalledExactlyOnceWith({
+      data: { reportId: "r1", status: "FORWARDED" },
+    });
+  });
+
+  it("説明だけを直したときは、変更の記録を残さない", async () => {
+    prismaMock.report.findUnique.mockResolvedValue({ id: "r1", status: "FORWARDED" });
+    prismaMock.report.update.mockResolvedValue({ id: "r1", status: "FORWARDED" });
+
+    await updateReportStatusAction("r1", { status: "FORWARDED", statusNote: "担当部署に転送済み" });
+
+    expect(prismaMock.reportStatusChange.create).not.toHaveBeenCalled();
   });
 });
 

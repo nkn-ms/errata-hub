@@ -195,6 +195,7 @@ model Report {
   upvotes          Upvote[]
   addenda          ReportAddendum[]
   publisherComments PublisherComment[]
+  statusChanges    ReportStatusChange[]
 
   // Postgres は FK 列にインデックスを自動作成しない（MySQL とはここが違う）。
   // bookId = 書籍ページ（books/[isbn]）の投稿一覧、userId = ユーザーページ（findReportsByUser）が毎回参照する
@@ -217,6 +218,21 @@ model ReportAddendum {
   // 追記に添えて足された画像（本文を直せない代わりに、根拠は足せる）。
   // 投稿本体の画像とは別扱い＝理由は ReportImage.addendumId のコメント
   images    ReportImage[]
+
+  // Postgres は FK 列にインデックスを自動作成しない。投稿詳細が毎回この列で引く
+  @@index([reportId])
+}
+
+// ステータスの変更の記録。管理者がステータスを変えるたびに1行足す（投稿詳細の「経過」に日付を出す）。
+// Report.status は上書きで、変えた日時は AuditLog にしか無く90日で消えるため、別に持つ。
+// いまのステータスは Report.status が正で、この表からは導かない。
+// ⚠️ 記録を始めた 2026-12 より前の分は、当時 AuditLog に残っていた約90日分だけ。連絡済みなのに行が無い投稿がありうる
+model ReportStatusChange {
+  id        String       @id @default(uuid())
+  reportId  String
+  report    Report       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  status    ReportStatus // 変更後の値
+  createdAt DateTime     @default(now())
 
   // Postgres は FK 列にインデックスを自動作成しない。投稿詳細が毎回この列で引く
   @@index([reportId])

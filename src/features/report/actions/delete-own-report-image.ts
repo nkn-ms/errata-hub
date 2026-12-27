@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAuditLog } from "@/services/audit";
 import { AUDIT_ACTION, TARGET_TYPE } from "@/constants/audit";
 import type { ReportActionState } from "@/features/report/types";
+import { lockReport } from "@/features/report/db/reports";
 import {
   deleteReportImage,
   findReportImageForDeletion,
@@ -36,6 +37,10 @@ export async function deleteOwnReportImageAction(imageId: string): Promise<Repor
     result = await runInTransaction(async (tx): Promise<OwnImageDeletion> => {
       // 認可もステータスの確認もトランザクションの中で行う（updateOwnReportAction と同じ理由。詳細ページを開いて
       // いる間に管理者が連絡済みにする競合があり、画面を出した時点の判定では防げない）
+      // ロックする投稿の id は画像から引くので、ロックした後に読み直した値で確かめる
+      const image = await findReportImageForDeletion(imageId, tx);
+      if (!image) return { error: "画像が見つかりません" };
+      await lockReport(image.reportId, tx);
       const found = await findReportImageForDeletion(imageId, tx);
       if (!found) return { error: "画像が見つかりません" };
       if (found.report.userId !== user.id) {

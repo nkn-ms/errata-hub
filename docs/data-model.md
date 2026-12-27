@@ -10,6 +10,7 @@
 | **Book** | 書籍マスタ。**ISBN-13 が同一性の基準**（`@unique`）。投稿時に upsert で名寄せ |
 | **Report** | 投稿の本体（正誤情報/改善提案/その他）。位置情報・誤/正・ステータス・運営者の補足（statusNote）を持つ。**本文が可変なのは PENDING の間だけ**（連絡後は ReportAddendum で足す） |
 | **ReportAddendum** | 投稿への追記。**出版社へ連絡した後は本文を編集できず、ここに足す**。列1本でなくテーブルなのは、列だと2回目の追記が1回目を書き換えてしまうため。**作った時点で不変** |
+| **ReportStatusChange** | ステータスの変更の記録。管理者がステータスを変えるたびに1行足し、投稿詳細の「経過」に日付を出す。`Report.status` は上書きで、変えた日時は AuditLog にしか無く90日で消えるため別に持つ。いまのステータスの正は `Report.status` |
 | **PublisherComment** | 出版社からの回答（規約 第8条）。書けるのは対象書籍の PublisherAccess を持つ人と、代理記載する管理者（`byAdmin` で画面に明示）。**作った時点で不変**で、消せるのは運営者のモデレーションだけ。⭐ 列でなくテーブルなのは、列だとステータス更新のフォームが回答を丸ごと上書きしてしまうため |
 | **Upvote** | 賛同（「自分も見つけた」）。`reportId × profileId` で一意＝1ユーザー1投稿1回 |
 | **ReportImage** | 投稿の証拠画像。実体は Supabase Storage バケット `report-images`（公開読み取り・書き込みはサーバー経由のみ）、`imageUrl` に公開 URL を保存。投稿削除時に Storage のファイルも削除。`addendumId` が非 null なら追記に添えた画像（null = 投稿本体）で、**枚数の枠は本体と追記で別**（各5枚） |
@@ -27,5 +28,5 @@
 
 ## 参照整合の方針
 
-- 削除の連鎖は DB の外部キー制約（onDelete）で担保: Report 削除→ReportImage／Upvote／ReportAddendum／PublisherComment は Cascade（出版社の回答と追記も一緒に消える）、Book.publisherId は Restrict（本が残る限り出版社は消せない）
+- 削除の連鎖は DB の外部キー制約（onDelete）で担保: Report 削除→ReportImage／Upvote／ReportAddendum／ReportStatusChange／PublisherComment は Cascade（出版社の回答と追記も一緒に消える）、Book.publisherId は Restrict（本が残る限り出版社は消せない）
 - 記事ゼロの Book/Publisher（孤児行）は放置で許容（再投稿時に再利用される）

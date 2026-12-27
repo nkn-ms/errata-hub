@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { findReportById, findReportsByIsbn, hasUpvoted } from "@/features/report/db/reports";
+import { findReportById, findReportProgress, findReportsByIsbn, hasUpvoted } from "@/features/report/db/reports";
 import { TYPE_LABELS, TYPE_COLORS, UPVOTE_HINTS } from "@/features/report/constants/report-labels";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { StatusBadge } from "@/features/report/components/report-status-badge";
 import { BookCover } from "@/features/book/components/book-cover";
 import { ReportAddenda } from "@/features/report/components/report-addenda";
+import { ReportProgress } from "@/features/report/components/report-progress";
 import { PublisherComments } from "@/features/report/components/publisher-comments";
 import {
   checkPublisherCommentPermission,
@@ -63,10 +64,11 @@ export default async function ReportDetailPage({ params }: Props) {
 
   // 賛同ボタンの初期状態: 閲覧者の立場（未ログイン/投稿者本人/他ユーザー）と賛同済みか
   const supabase = await createClient();
-  const [{ data: { user } }, bookReports] = await Promise.all([
+  const [{ data: { user } }, bookReports, progress] = await Promise.all([
     supabase.auth.getUser(),
     // 件数は書籍ページの一覧と同じ数え方にする（リンクに「全N件」と出すため。自分も含む）
     findReportsByIsbn(report.isbn),
+    findReportProgress(report.id),
   ]);
   const otherReports = bookReports.filter((r) => r.id !== report.id).slice(0, OTHER_REPORTS_SHOWN);
   const bookReportsLinkLabel = `この本の投稿をすべて見る（全${bookReports.length}件）`;
@@ -305,6 +307,8 @@ export default async function ReportDetailPage({ params }: Props) {
               : undefined
           }
         />
+
+        <ReportProgress changes={progress} />
 
         {/* 運営者からの補足。**出版社の発言ではない**ので上とは色も場所も分ける
             （ステータスに添える説明なので、同じくステータス由来の「修正済み情報」の隣に置く） */}

@@ -84,12 +84,12 @@ const PRACTICES = [
 
 // データモデルの簡略図。座標は viewBox（760x290）の中の値で、箱は 150x56 で統一している。
 //
-// ⚠️ 自動生成の docs/erd.svg（全11モデル・全カラム・359KB）はここに載せない。縮めると読めず、
+// ⚠️ 自動生成の docs/erd.svg（全12モデル・全カラム・359KB）はここに載せない。縮めると読めず、
 //    生成は `npx prisma generate` を手で回す運用なので、公開ページに置くとスキーマを変えた日に
 //    古い設計を主張することになる。ここは「投稿が何に紐づくか」だけを描き、正は
 //    prisma/schema.prisma に置いて、そこへのリンクで受ける。
 //
-// 省いたのは ReportImage / Upvote / AuditLog / RateLimit の4つ。前2つは投稿にぶら下がるだけ、
+// 省いたのは ReportImage / Upvote / ReportStatusChange / AuditLog / RateLimit の5つ。前3つは投稿にぶら下がるだけ、
 // 後2つはアプリのデータではなく運用のためのテーブルなので、関連の形を見るのに要らない。
 const ERD_BOX = { w: 150, h: 56 } as const;
 
@@ -232,8 +232,8 @@ export default function TechPage() {
             追記と回答はどちらも作った時点で不変で、2回目が1回目を書き換えることはありません。
           </p>
           <p className="mt-3 text-sm text-gray-500 leading-relaxed">
-            画像・賛同・操作ログ・レート制限のテーブルは、関連の形を見るのに要らないので省きました。
-            全11テーブルの図（自動生成）と、型・制約・その判断をした理由はリポジトリにあります。
+            画像・賛同・ステータスの変更の記録・操作ログ・レート制限のテーブルは、関連の形を見るのに要らないので省きました。
+            全12テーブルの図（自動生成）と、型・制約・その判断をした理由はリポジトリにあります。
             <a
               href={`${site.repoUrl}/blob/main/prisma/schema.prisma`}
               target="_blank"
