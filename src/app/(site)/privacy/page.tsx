@@ -56,6 +56,9 @@ export default function PrivacyPage() {
                 本サービスの稼働基盤（ホスティング・認証基盤等）が自動的に記録する IP
                 アドレス、ブラウザの種類（ユーザーエージェント）、アクセス日時等の情報。
               </li>
+              <li>
+                メールアドレスでの登録およびパスワード再発行の申し込みの回数を制限するために、本サービスが記録する IP アドレス（不正利用の防止のためにのみ使用し、数日以内に削除します）。
+              </li>
               <li>本サービス内の操作ログ（管理者による操作の記録等。以下「監査ログ」といいます）。</li>
             </BulletList>
           </li>
@@ -104,10 +107,15 @@ export default function PrivacyPage() {
                     <td className="py-1.5 pr-3">認証、データ保存</td>
                     <td className="py-1.5">メールアドレス、表示名、投稿、ログ等</td>
                   </tr>
-                  <tr>
+                  <tr className="border-b border-gray-200">
                     <td className="py-1.5 pr-3">Vercel（ホスティング基盤）</td>
                     <td className="py-1.5 pr-3">本サービスの配信、アクセスログ</td>
                     <td className="py-1.5">IP アドレス、アクセス情報等</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1.5 pr-3">Resend（メール配信基盤）</td>
+                    <td className="py-1.5 pr-3">登録の確認・パスワード再発行のメールの送信</td>
+                    <td className="py-1.5">メールアドレス、メールの本文</td>
                   </tr>
                 </tbody>
               </table>
@@ -267,6 +275,7 @@ export default function PrivacyPage() {
 
       <div className="border-t border-gray-200 pt-6 text-xs text-gray-500 space-y-1">
         <p>制定日：2026年7月29日</p>
+        <p>改定日：2026年12月27日</p>
         <p>運営者：nkn-ms（個人）</p>
         <p className="pt-2">
           関連文書：

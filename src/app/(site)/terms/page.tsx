@@ -53,8 +53,8 @@ export default function TermsPage() {
       <Article heading="第3条（アカウント登録）">
         <OrderedList>
           <li>
-            本サービスへの投稿には、メールアドレスによるアカウント登録が必要です。認証基盤には外部サービス（Supabase
-            Authentication）を利用します。
+            本サービスへの投稿には、アカウント登録が必要です。登録は、メールアドレス、または Google・GitHub
+            のアカウントで行えます。認証基盤には外部サービス（Supabase Authentication）を利用します。
           </li>
           <li>ユーザーは、登録時に正確な情報を提供し、これを最新の状態に保つものとします。</li>
           <li>
@@ -317,7 +317,7 @@ export default function TermsPage() {
 
       <div className="border-t border-gray-200 pt-6 text-xs text-gray-500 space-y-1">
         <p>制定日：2026年7月29日</p>
-        <p>改定日：2026年8月11日</p>
+        <p>改定日：2026年12月27日</p>
         <p>運営者：nkn-ms（個人）</p>
         <p className="pt-2">
           関連文書：
