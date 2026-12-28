@@ -54,7 +54,7 @@ const TREE = `src/
 const IMPLEMENTATION = [
   {
     name: "OpenBD / Google Books API",
-    why: "ISBN で本を引くときは OpenBD、タイトルで探すときと書影（サムネイル）が要るときは Google Books を使う。どちらもブラウザからは呼ばず、サーバー側の /api/books/openbd と /api/books/search を通す。Google Books の API キーをブラウザに置かないためと、閲覧者の IP を外部サービスへ渡さないため。",
+    why: "ISBN で本を引くときは OpenBD、タイトルで探すときと書影（サムネイル）が要るときは Google Books を使う。どちらの検索もブラウザからは呼ばず、サーバー側の /api/books/openbd と /api/books/search を通す。Google Books の API キーをブラウザに置かないためと、検索した人の IP アドレスを外部サービスへ渡さないため。",
   },
   {
     name: "Vitest / Playwright",
@@ -211,7 +211,8 @@ export default function TechPage() {
             Supabase（認証・データ永続化・画像の保存）と書誌 API に問い合わせます。
             ソーシャルログインは PKCE の code フロー、登録の確認とパスワード再発行のメールはリンクの token_hash をサーバーで検証する方式です。
             外部 API キーはサーバー側に隠蔽しています。
-            書誌 API へはブラウザから直接アクセスせず、サーバーが代理で取得します（閲覧者の IP を外部へ渡さないため）。
+            書誌の検索はサーバーが代理で行い、ブラウザから書誌 API を直接呼びません。
+            書影（サムネイル）の画像だけは、ブラウザが OpenBD と Google Books から直接読み込みます。
           </p>
         </div>
       </section>
