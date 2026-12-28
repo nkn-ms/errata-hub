@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/constants/site";
 import { routes } from "@/constants/routes";
+import { SystemDiagram } from "./system-diagram";
 
 export const metadata: Metadata = {
   title: "使用技術 | Errata Hub",
@@ -190,7 +191,11 @@ export default function TechPage() {
       <section>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">システム構成</h2>
         <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex flex-col items-center gap-3 text-sm">
+          {/* 詳しい図は幅が要る。縮めると文字が読めず、横スクロールでは全体が見えないので、狭い画面では簡略図を出す */}
+          <div className="hidden lg:block">
+            <SystemDiagram />
+          </div>
+          <div className="flex flex-col items-center gap-3 text-sm lg:hidden">
             <Box label="ブラウザ" sub="ユーザー" />
             <Arrow />
             <Box label="Vercel" sub="Next.js 16（サーバーコンポーネント / Route Handler）" highlight />
