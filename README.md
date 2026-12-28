@@ -89,7 +89,7 @@
 
 ### 更新は Server Actions に統一し、Route Handler は「HTTP 境界が本当に要るもの」だけに限った
 
-内部 UI からの更新に自前 API Route を挟むのは、同一プロセス内で HTTP 往復と JSON 二重シリアライズを増やすだけで、分離の実も速度も得られません。残した Route Handler は 3 本だけです。
+内部 UI からの更新に自前 API Route を挟むのは、同一プロセス内で HTTP 往復と JSON 二重シリアライズを増やすだけで、分離の実も速度も得られません。
 
 **そのぶん穴が開きます。** 画像アップロードを Route Handler にしたのは Server Actions のボディ上限が既定 1MB だからですが（`bodySizeLimit` を緩めると全アクション共通に効いて DDoS 耐性を削る）、**Route Handler には Server Actions の自動 CSRF 対策が効きません**。同じ検査（Origin と Host の一致）を `utils/same-origin.ts` に自前で実装し、別オリジン・Origin 欠落を 403 にすることを e2e で担保しています。
 
@@ -233,237 +233,64 @@ http://localhost:3000 を開く。ローカル Studio は http://127.0.0.1:54323
 
 ## ディレクトリ構成
 
-```
-src/
-├── app/          Next.js ルーティング（ページ・API Route）。フィーチャーの合成と、
-│              その画面でしか使わない部品・複数のフィーチャーにまたがる操作を置く
-├── features/     関心事ごとのまとまり。そのものだけで完結する操作（Server Action）もここ（下記）
-├── components/   フィーチャーに属さない UI（下記）
-├── constants/    横断する定数（routes, site, rate-limits など）。何も import しない
-├── generated/    Prisma 自動生成（編集不可・gitignore）
-├── lib/          外部との口そのもの（prisma / supabase のクライアント・OG 画像のフォント取得）
-├── services/     DB・認証に触る横断処理（auth, audit, rate-limit, transaction）
-└── utils/        横断する純粋関数（ISBN 正規化・整形・退会の語彙など）
-docs/             設計・学習メモ・ER 図
-```
-
-### 依存の向き
-
-```
-constants/ → utils/ → lib/ → services/           （shared・ドメインを知らない）
-                        ↓
-                    features/                      （1つのものの部品・操作・データ。features 同士はつながない）
-                        ↓
-            components/layout/ → app/            （合成層＝画面も、複数のものにまたがる操作も、ここで組み立てる）
-```
-
-**一方向だけ許す。** 図の下から上へは import できない。shared はどこからでも使える。
-
-⭐ **shared の中にも同じ順序がある。** `constants`（値だけ）→ `utils`（純粋関数）→ `lib`（外部との口）
-→ `services`（DB・認証に触る）で、下から上へは import できない。おかげで**新しい共有ファイルの置き場所が
-「外部（DB・認証・fetch）に触るか」の質問1つで決まる** — 触らないなら `utils/`、触るなら `services/`、
-触る口そのものなら `lib/`。⚠️ この順序は宣言ではなく `eslint.config.mjs` の
-`import/no-restricted-paths` が落とす（`components/ui/` は UI 部品なのでこの列には並ばない）。
-
-⚠️ **`components/layout/` は shared ではなく合成層に立つ。** ヘッダーやフッターは再利用のための
-ライブラリではなく、**フィーチャーを組み立てて画面の枠を作る**もの。実際にヘッダーの
-ユーザーメニューはログアウト（`features/account/actions/logout.ts`）を持っている。
-ここを shared として縛ると、合成のためだけに props を何段もバケツリレーすることになる。
-逆流とフィーチャー同士の直接参照は `import/no-restricted-paths`（`eslint.config.mjs`）で禁止していて、
-違反すると lint が落ちる。**規約は文書ではなく lint で守る** — ディレクトリを切っただけの規約は必ず崩れるため。
-エラー文には向きと理由が出るので、向きを覚えていなくても、間違えたその場で正しい置き場所が分かる。
-
-### 操作（Server Action）の置き場所
-
-**そのものだけで完結する操作は `features/<name>/actions/` に、複数のものにまたがる操作は、
-それを使う画面の隣（`app/`）に置く。**
+**機能ごとにまとめ、複数の機能を使うものだけ `app/` で組み立てる。**
 
 ```
 src/
-├── features/report/actions/
-│   ├── update-own-report.ts      自分の投稿を直す
-│   ├── withdraw-own-report.ts    自分の投稿を取り下げる
-│   ├── update-report-status.ts   投稿のステータスを変える（管理者）
-│   └── …（1操作1ファイル）
-├── features/account/actions/     login.ts・logout.ts・withdraw-account.ts …
-└── app/(site)/submit/
-    ├── submit-form.tsx           書籍を選ぶ UI と投稿フォームを束ねる
-    └── create-report.ts          投稿する（書籍と出版社を用意してから投稿を作る＝またがる操作）
+├── app/          画面（URL ごと）と、その画面だけの部品、複数の機能を使う操作
+├── features/     機能ごとのまとまり
+│   ├── report/       投稿・出版社からの回答
+│   ├── book/         書籍
+│   ├── publisher/    出版社
+│   └── account/      登録・ログイン・アカウント設定・退会・権限
+├── components/
+│   ├── ui/           ボタンや入力欄など、どの機能のことも知らない部品
+│   └── layout/       ヘッダー・フッターなど、全ページの外側
+├── services/     DB や認証に触る、機能を問わない処理（操作ログ・管理者の確認・回数制限・トランザクション）
+├── lib/          外部との接続（Prisma・Supabase・書誌 API など）
+├── utils/        外部に触らない関数
+├── constants/    値だけ
+└── generated/    Prisma の自動生成（編集しない）
 ```
 
-⭐ **1ファイル＝1つの Server Action。** 関数名は、ファイル名をキャメルケースにして `Action` を付ける
-（`update-own-report.ts` → `updateOwnReportAction`）。
-
-⚠️ **`Action` を付けるのは、データの関数（`features/<name>/db/`）と名前をぶつけないため。**
-管理者の単純な操作は、利用者の言葉でも DB の言葉でも同じ動詞（update・delete）になるので、
-言葉の選び方では分けられない。
-
-⭐ **複数のものにまたがるかどうかは、import で決まる。** features の中の操作が別のフィーチャーを
-import しようとすると lint が落ちるので、そのときは使う画面の隣（`app/`）へ移す。
-画面を組み立てる場所（`submit-form.tsx` が書籍を選ぶ UI と投稿フォームを束ねる）と、
-操作を組み立てる場所が同じになる。今は3本（投稿の作成・書誌の更新・正誤表 URL の採用）。
-
-⚠️ **app の操作は、features の部品から直接は呼べない**（features は app を import しない）。
-部品は操作を props で受け取る。投稿フォームは作成の操作を受け取る（書籍を選ぶ UI を受け取るのと同じ形）。
-
-認可（誰が呼べるか）・回数制限・入力の検査は、各ファイルの中で行う。管理者だけの操作にも名前に印は付けない
-（誰が呼べるかは中の認可が示す＝下の「管理画面用でディレクトリを切らない」と同じ考え方）。
-
-⭐ **トランザクションを開始するのも Server Action。** 開始するのは `services/transaction.ts` の
-`runInTransaction` で、その中で呼ぶ `features/<name>/db/` の関数には、トランザクションの中で
-DB を操作するためのオブジェクト（`tx`）を最後の引数で渡す。複数のフィーチャーにまたがる処理
-（`app/admin/books/[id]/update-book.ts` ＝出版社の用意と書籍の更新）も、1つのトランザクションにまとめられる。
-Server Action から `prisma` を import したり、`tx.<モデル>` を直接使ったりすると lint が落ちる。
-
-⚠️ **複数の操作が共有する関数は actions の外に置く**（`features/<name>/` の db・utils か `services/`）。
-`"use server"` のファイルは async 関数しか export できず、export した関数はブラウザから呼べる口になるため。
-共有する型も、どれか1本の中ではなく `features/<name>/types.ts` に置く。
-
-⚠️ 例外は Route Handler（HTTP で直接受ける必要がある4本＝画像のアップロード・書籍検索の中継2本・
-ログイン後の戻り先 `/auth/callback`）。Server Action ではないので、手順はその `route.ts` の中に書く。
-
-### features の中身
+機能の中は次のように分ける（必要なものだけ作る）。
 
 ```
-src/features/
-├── report/       投稿・出版社からの回答
-├── book/         書籍マスタ・書籍検索
-├── publisher/    出版社マスタ
-└── account/      登録・ログイン・アカウント設定・退会・ユーザー管理
-
 src/features/report/
-├── components/   画面の部品（actions を呼べる）
-├── actions/      このものだけで完結する操作（Server Action・1操作1ファイル）
-├── db/           DB に触るもの（対象で名付ける）
-├── constants/    ステータス・ラベル・文字数上限
-├── schema.ts     入力の検査（zod）
-├── types.ts
-└── utils/
+├── components/   画面の部品
+├── actions/      ブラウザから呼ばれる操作（Server Action・1操作1ファイル）
+├── db/           DB の読み書き
+├── constants/ utils/ schema.ts types.ts
 ```
 
-⭐ **`actions/` と `db/` を分ける軸は「読み書き」ではなく「呼ばれ方」。** ページが描画時に
-await するなら `db/`、ブラウザが操作中に呼ぶなら `actions/`（Server Action）になる（読み取りでも）。
+### どこに置くか
 
-⭐ **DB に触るのは `features/<name>/db/` と `services/` の中だけ。`app/` と `actions/` は `prisma` を import しない**
-（`no-restricted-imports` で機械的に禁止）。
-共有されているかどうかは基準ではない（1画面しか使わない読みも `db/` に置く）。
+| 作るもの | 置き場所 |
+|---|---|
+| 操作: 1つの機能だけを使う | `features/<機能>/actions/` |
+| 操作: 複数の機能を使う | 使う画面の隣（`app/`） |
+| DB の読み書き | `features/<機能>/db/` |
+| 部品: 1つの機能のもの | `features/<機能>/components/` |
+| 部品: その画面でしか意味をなさない | 使う画面の隣（`app/`） |
+| 部品: どの機能のことも知らない | `components/ui/` |
+| 複数の機能が使う関数 | DB や認証に触るなら `services/`、触らないなら `utils/` |
 
-これは Next.js 自身のガイドに沿っている（`node_modules/next/dist/docs/01-app/02-guides/data-security.md`）。
-公式は2つの方式を挙げたうえで **Data Access Layer を「新規プロジェクト向け」、`page.tsx` への直書きを
-「プロトタイプと学習向け」**とし、さらに **"We recommend choosing one data fetching approach and
-avoiding mixing them."**（混在を避けよ）と書いている。混ぜると「この画面はどちらだったか」を
-毎回確かめることになり、監査する側も追えない。
+例: 投稿の取り下げは投稿だけを扱うので `features/report/actions/withdraw-own-report.ts`。
+投稿の作成は出版社と書籍も用意するので `app/(site)/submit/create-report.ts`。
 
-`db/` の中が満たすこと（公式が挙げる DAL の3条件）:
+### 守ること（lint で確認する）
 
-1. **サーバーでしか動かない** … 先頭に `import "server-only"`。クライアントから import するとビルドが落ちる
-2. **認可を行う** … 公開情報には不要。閲覧者ごとに変わる判定は、読み取りとは別の関数にする（`features/report/db/comment-permission.ts`）
-   ⚠️ 書き込みの認可も呼び出し側（Server Action・Route Handler）が行う。公式の例は DAL の中で行うが、ここでは外に出す
-   （同じ関数を、認可の違う操作が呼ぶため。例: 出版社を名前で用意する関数は、投稿する人の操作と管理者の操作の両方が呼ぶ）
-3. **安全で最小の DTO を返す** … 生の行を外に出さない。⭐ 投稿の `Report`（`types.ts`）がその形で、
-   退会判定に使う `email` は `db/` の中で捨てられる＝**ページは email を持つ値に触れない**
+1. **機能同士は import しない。** 組み合わせるのは `app/` と `components/layout/` だけ。
+   ある機能の変更が、ほかの機能へ広がりにくくなる
+2. **依存は一方向だけ。** `constants → utils → lib → services → features → app`
+3. **DB に触るのは `features/*/db/` と `services/` だけ。** 画面には必要な項目だけを渡し、
+   メールアドレスなどが漏れていないかを確認する範囲を狭くする
 
-⚠️ **`db/` のファイルに `"use server"` を付けない。** 付けると Server Action 扱いになり、
-クライアントから呼べるエンドポイントとして公開されてしまう。
+操作の関数名は、ファイル名に `Action` を付ける（`withdraw-own-report.ts` → `withdrawOwnReportAction`）。
+権限の確認と入力の検査は、必ず操作の中で行う。`"use server"` のファイルから export した関数は、
+ブラウザから直接呼べるため。
 
-⚠️ **共有層では `services/`（横断層）だけが prisma を直接叩く。** 共有層はフィーチャーを import できないため
-（`import/no-restricted-paths`）。依存の向きを崩さないための例外で、監査ログの読み書き
-（`services/audit.ts`）のように**どのフィーチャーのものでもないもの**がここに来る。
-
-**features の中で prisma を触ってよいのは `db/` だけ**（features の外で触ってよいのは `services/`・`lib/prisma.ts`。
-features・`app/`・`components/` は `no-restricted-imports` で機械的に禁止）。`actions/` は `db/` の関数を呼ぶだけで、`components/` `utils/` `constants/` `schema.ts` `types.ts` は DB を知らない。
-
-```
-features/report/
-├── db/            ← DB に触るのはここ
-│   ├── reports.ts          投稿（公開側）
-│   ├── reports-admin.ts    投稿（管理側）
-│   ├── report-images.ts    添付画像
-│   ├── report-deletion.ts  投稿を消す操作が共有する処理
-│   └── comment-permission.ts  出版社として回答できるかの判定
-└── components/ constants/ utils/ schema.ts types.ts
-```
-
-⭐ **`db/` の中は「対象」で名付ける。** 1つの仕事が複数の対象にまたがるなら、その仕事の名前で
-（`account/db/withdrawal.ts` は Profile と auth の両方を触るので「退会」）。
-
-⭐ **この命名の基準は「定義を読まなくても通じるか」。** `db/` は定義が要らない（データベースに触る、以上）。
-`service` や `queries` のような名前は**使う前に定義を書く必要があり**、定義を読まない人に誤読される。
-⚠️ 読みか書きかは**ファイル名ではなく関数名**が示す（`find*` は読み）。
-ファイル名に重ねると、書き込みが1本入った時点でファイル名と中身が食い違う。
-
-⚠️ **公開と管理は別ファイルにする**（`reports.ts` と `reports-admin.ts`）。DTO を混ぜないための分割で、
-片方に足した欄がもう片方から漏れるのを防ぐ。それ以外は**大きくなるまで1ファイル**でよい。
-
-⚠️ **分ける軸は「誰が呼ぶか」であって読み／書きではない。** `actions/` にあるのは `"use server"` が
-要るもの＝**ブラウザが呼ぶもの**で、読み取りでもここに入る。
-
-⚠️ **`actions/` に置いた関数はすべて外から POST できる口になる**（`"use server"` はファイル単位）。
-だからフォーム以外から呼ぶもの（Route Handler 用）は `actions/` に置けず、`db/` に入る。
-
-⚠️ **管理画面用の DTO は公開側と分ける**（`findReportById` と `findReportForAdmin`）。
-管理者に出す欄と読者に出す欄は違い、片方に足した欄がもう片方から漏れるのを防ぐため。
-
-⚠️ **`service.ts` という名前は使わない。** `service` は流派ごとに指すものが違い（Spring なら業務ロジック、
-DDD ならドメインのふるまい）、**どの読みでも「読み取りの置き場」にはならない**。読み手に予想を作らせて
-外す名前は、名前が無いより高くつく。ファイル名は層ではなく**扱う対象**で付ける
-（`reports.ts` / `withdrawal.ts` / `audit.ts` / `publisher-access.ts`）。
-
-フィーチャー同士は直接つながない。**組み合わせるのは app（画面も、複数のフィーチャーにまたがる操作も）。**
-例が投稿フォームで、`app/(site)/submit/submit-form.tsx` が
-書籍を選ぶ UI（`features/book`）と投稿フォーム（`features/report`）を束ね、
-選ばれた本を props で渡している。フォーム側は「本を選ぶ UI」をスロットとして受け取るだけで、
-それが何なのかを知らない。投稿を作る操作（同じ場所の `create-report.ts`）も、同じく props で受け取る。
-
-フィーチャーの切り口は**テーブルの数ではなく「独立して存在できるか」**。
-出版社からの回答は投稿にしか付かず投稿なしには存在できないので、独立したフィーチャーにせず
-`features/report/` に含めている（`Publisher`＝出版社マスタは別）。
-
-⚠️ **バレルファイル（`index.ts` での再 export）は作らない。** 直接 import する。
-
-### components の置き場所（フィーチャーに属さないもの）
-
-```
-src/components/
-├── ui/         ドメインもルーティングも知らない部品（button, cta-link, icons, nav-link,
-│               notice, number-field, select-field, theme-toggle）
-└── layout/     全ページの外側を作るもの（site-shell, site-header, header-nav, footer,
-                breadcrumbs, legal, legal-shell, error-content, not-found-content）
-```
-
-新しいファイルの置き場所は、上から順に当てはめて決める。
-
-1. **その画面の中身そのもの**（他のページに置いても意味をなさない）→ `app/` の**使う場所の隣**。
-   使う画面が1つならそのディレクトリに、複数なら共通の親に置く
-   （管理画面の5つの一覧が使うページ送りは `app/admin/pagination.tsx`）
-2. **ブラウザから呼ばれる操作**（Server Action）→ 1操作1ファイル。そのものだけで完結するなら
-   `features/<name>/actions/`、複数のフィーチャーにまたがるなら使う画面の隣（`app/`）
-3. **ひとつの関心事に属する部品**（投稿・書籍・出版社・アカウント）→ `features/<name>/`
-4. **複数のフィーチャーを束ねて画面にする** → `app/` に置く。フィーチャー同士を直接つながない
-   （複数のフィーチャーにまたがる操作も、2 のとおり `app/`）
-5. **全ページの外側を作る**（ヘッダー・フッター・エラー画面・パンくず）→ `components/layout/`
-6. **ドメインもルーティングも知らない** → `components/ui/`
-7. **複数のフィーチャーが使う関数・定数** → **外部（DB・認証・fetch）に触るか**で決める。
-   触らない純粋関数 → `utils/`／値だけ → `constants/`／触る処理 → `services/`／
-   外部との口そのもの（クライアント生成） → `lib/`
-
-「共通かどうか」では分けない。共通性は使われている箇所の数であって、置き場所で表せる性質ではないため
-（`features/report/components/report-fields.tsx` は投稿・編集・追記・取り下げ・出版社からの回答が
-共有している部品だが、投稿を知っているので `components/ui/` には入らない）。
-
-⚠️ **1と3の境目は、使われている箇所の数だけでは決まらない。** 使うページが1つしか無くても、
-フィーチャーの中の他のファイルと繋がっている部品は 3（`features/`）に残す。
-`report-form` `report-edit-form` `report-addenda` `report-withdraw` はどれも呼び出し元が1ページだが、
-`report-fields` を共有している。`report-card` も1ページからしか呼ばれないが `report-table` から使われる。
-数は目安で、判定は**「そのページの中身そのものか、フィーチャーの部品か」**。
-管理画面から `app/` へ移した7つは、features 内の誰とも繋がらず、呼び出し元も1ページだけだった。
-
-⚠️ **「管理画面用」でディレクトリを切らない。** ディレクトリツリーが表せる軸は1本だけで、
-ここでは**関心事**（投稿・書籍・出版社・アカウント）に使っている。そこへ**利用者**（公開／管理）という
-2本目の軸を混ぜると、同じ部品の置き場所が2通りになって規約が決まらなくなる。
-管理画面専用であることは、フォルダ名ではなく**置かれている場所**（`app/admin/` の配下にある）と
-**認可**（`app/admin/layout.tsx` の `requireAdminPage()`）が既に示している。
-実測でも、管理画面の部品8つのうち7つは呼び出し元が1ページしか無く、まとめる意味が無かった。
+この形にした理由、試してやめた構成、代償は [docs/learnings.md](docs/learnings.md) に書いている。
 
 ### テストの置き場所と分担
 

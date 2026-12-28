@@ -275,18 +275,20 @@ Server Action も見た目は関数呼び出しだが、クライアント側で
 `utils/same-origin.ts` の `isSameOriginRequest` を自前で呼んでいるのはこのため
 （Server Action から移してきたつもりで書くと、この1行が抜ける）。
 
-### このアプリの Route Handler は3本だけ（＝例外の全部）
+### このアプリの Route Handler（＝例外の全部）
 
 | ルート | なぜ Server Action ではないか |
 |---|---|
 | `POST /api/reports/[id]/images` | 画像は Server Actions のボディ上限 1MB を超える。`bodySizeLimit` を緩めると**全アクション共通**に効くので、大きいバイナリの受口だけ隔離した |
 | `GET /api/books/openbd` | 外部データ源への読み取り窓口（ブラウザから直接叩かせず、IP を外部に渡さない） |
 | `GET /api/books/search` | 同上（＋ Google Books の API キーをサーバーに秘匿する） |
+| `GET /auth/callback` | GitHub・Google でのログインから戻ってくる URL。ブラウザが直接開く |
+| `GET /auth/confirm` | 確認メール・再発行メールのリンク先。同じくブラウザが直接開く |
 
 境界の決定そのものは `docs/design.md` §7「データアクセスの境界」が正。
 **読み取り（ページ表示）はどちらでもなく、サーバーコンポーネントから直接 await する。**
 
-⚠️ 上の3本の Route Handler はいずれも管理操作ではないので、`services/auth.ts` の認可ヘルパは
+⚠️ 上の Route Handler はいずれも管理操作ではないので、`services/auth.ts` の認可ヘルパは
 **`requireAdminServerAction`（Server Action 用）と `requireAdminPage`（サーバーコンポーネント用）の2本だけ**。
 Route Handler 用（判定結果を `Response` で返す版）が要るときは `checkAdmin` から書き足す。
 
@@ -858,6 +860,18 @@ updated = await runInTransaction(async (tx) => {
 - **代償は消せず、払う場所を選ぶだけ。** usecases/ なら操作の置き場所は1か所だが、層と例外が1つずつ増える。今の形なら層は増えないが、操作の置き場所が `features/` と `app/` の2か所に分かれる。どの構成でも代償は残り、選べるのはどこで払うかだけ
 - **手順は1か所、細部は持ち主に。** 空欄を null にする・保存前にサニタイズする・二重の賛同を成功扱いにする、といった「そのデータをどう保存するか」は持ち主の `db/` の関数が持つ。操作に残すのは、何をどの順で行うか
 - **境界は育つにつれて見える。** 最初から全部の置き場所は決められなかった。またがる処理が実際に出てきて（#303）、置けないことが分かった時点で置き場所を足した
+
+### 細かい置き方と、その理由（README から移した）
+
+- **`db/` に DB の処理を集める根拠**: Next.js のガイド（`node_modules/next/dist/docs/01-app/02-guides/data-security.md`）は、新規プロジェクトに Data Access Layer を勧め、データの取り方を混ぜないよう書いている（"We recommend choosing one data fetching approach and avoiding mixing them."）。ガイドの例は権限の確認も中で行うが、ここでは呼び出し側（操作）で行う。同じ関数を、権限の違う操作が呼ぶため（出版社を名前で用意する関数は、投稿する人と管理者の両方の操作が使う）
+- **`db/` のファイルに `"use server"` を付けない。** 付けると、ブラウザから直接呼べる口として公開される
+- **`actions/` と `db/` を分ける軸は「誰が呼ぶか」**で、読み書きではない。ブラウザが呼ぶなら、読み取りでも `actions/`
+- **`db/` のファイル名は扱う対象で付ける**（`reports.ts`・`withdrawal.ts`）。`service.ts` や `queries.ts` は、人によって指すものが違ったり、書き込みが入った時点で中身と合わなくなったりする
+- **公開用と管理用の読み取りはファイルを分ける**（`reports.ts` と `reports-admin.ts`）。管理者にだけ見せる項目が、公開側へ漏れるのを防ぐ
+- **複数の操作が共有する関数と型は `actions/` の外に置く。** `"use server"` のファイルが export できるのは async 関数だけで、export するとブラウザから呼べるようになるため
+- **使う画面が1つでも、機能の部品なら `features/` に残す。** 使われている数は目安で、判定は「その画面の中身そのものか、機能の部品か」
+- **「管理画面用」でフォルダを分けない。** フォルダは機能で分けているので、利用者という別の軸を混ぜると、同じ部品の置き場所が2通りになる
+- **機能を切り出す基準は「独立して存在できるか」。** 出版社からの回答は投稿なしには存在しないので、`features/report/` に含める
 
 ### 採らなかった案
 

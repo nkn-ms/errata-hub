@@ -19,7 +19,7 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: { signUp: mocks.signUp, resetPasswordForEmail: mocks.resetPasswordForEmail },
   }),
 }));
-vi.mock("@/services/auth", () => ({ getRequestOrigin: async () => "http://localhost:3000" }));
+vi.mock("@/features/account/utils/auth-redirect", () => ({ getRequestOrigin: async () => "http://localhost:3000" }));
 vi.mock("@/services/rate-limit", () => ({
   checkRateLimit: mocks.checkRateLimit,
   clientIp: async () => "203.0.113.1",
