@@ -122,8 +122,9 @@ export default function PrivacyPage() {
             </div>
             <p className="mt-2">
               なお、書籍の書誌情報・書影（サムネイル）は外部の書籍データベース（OpenBD・Google
-              Books）から取得しますが、その際に利用者の個人情報（氏名・メールアドレス等）を送信することはありません（送信するのは書籍の
-              ISBN・検索語のみです）。
+              Books）から取得します。書誌情報の検索で送信するのは、書籍の
+              ISBN・検索語のみです。書影の画像は利用者のブラウザが直接読み込むため、IP
+              アドレスなどのアクセス情報が、画像の提供元に送信されます。いずれの場合も、氏名・メールアドレスを送信することはありません。
             </p>
           </li>
           <li>
@@ -275,7 +276,7 @@ export default function PrivacyPage() {
 
       <div className="border-t border-gray-200 pt-6 text-xs text-gray-500 space-y-1">
         <p>制定日：2026年7月29日</p>
-        <p>改定日：2026年12月27日</p>
+        <p>改定日：2026年12月28日</p>
         <p>運営者：nkn-ms（個人）</p>
         <p className="pt-2">
           関連文書：
