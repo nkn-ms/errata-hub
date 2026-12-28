@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { runInTransaction } from "@/services/transaction";
 import { createClient } from "@/lib/supabase/server";
-import { checkPublisherCommentPermission } from "@/services/publisher-access";
+import { checkPublisherCommentPermission } from "@/features/report/db/comment-permission";
 import { REPORT_LIMITS } from "@/features/report/constants/report-limits";
 import { RATE_LIMITS } from "@/constants/rate-limits";
 import { checkRateLimit, rateLimitKey, rateLimitMessage } from "@/services/rate-limit";
@@ -30,7 +30,7 @@ type AddResult =
 
 /**
  * 出版社として回答する（規約 第8条）。書けるのは対象書籍の出版社の権限を持つ人と、
- * 代理記載を行う管理者（判定は services/publisher-access.ts）。
+ * 代理記載を行う管理者（判定は features/report/db/comment-permission.ts）。
  *
  * ⚠️ **refresh() しない。作った行を返し、呼び出し側が自分の一覧に足す。**
  *    理由は features/report/components/report-addenda.tsx のコメント（再描画が入力欄ごと差し替えて書きかけを失う）。

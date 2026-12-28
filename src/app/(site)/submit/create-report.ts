@@ -63,7 +63,7 @@ export async function createReportAction(input: ReportInput): Promise<CreateRepo
  * ⭐ **書誌（書名・著者・出版社）はブラウザが送ってきた値を信じない。** 作るときはサーバーが
  * ISBN で OpenBD を引き直し、そちらを正とする。送られてきた値を使うのは OpenBD に無い項目だけ。
  * 理由: 書籍は最初に投稿した人の値で作られ、以後の投稿では更新しない。しかも
- * `Book.publisherId` は「誰がこの本の投稿に回答できるか」を決める（services/publisher-access.ts）。
+ * `Book.publisherId` は「誰がこの本の投稿に回答できるか」を決める（features/report/db/comment-permission.ts）。
  * 送られてきた値のままだと、フォームを通さずに送るだけで、実在する本を架空の出版社名で
  * 先に登録できてしまう＝本物の出版社の担当者が回答できなくなる。
  *

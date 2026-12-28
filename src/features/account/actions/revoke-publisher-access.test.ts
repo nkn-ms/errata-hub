@@ -4,9 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // vi.mock はファイル先頭へ巻き上げられるため、参照する値は vi.hoisted で先に定義する。
 const { prismaMock, createAuditLogMock } = vi.hoisted(() => {
   const models = {
-    profile: { findUnique: vi.fn() },
-    publisher: { findUnique: vi.fn() },
-    publisherAccess: { deleteMany: vi.fn() },
+    publisherAccess: { findUnique: vi.fn(), deleteMany: vi.fn() },
   };
   return {
     prismaMock: {
@@ -31,6 +29,7 @@ import { revokePublisherAccessAction } from "./revoke-publisher-access";
 
 const TARGET_ID = "user-1";
 const PUBLISHER_ID = "11111111-2222-4333-8444-555555555555";
+const ACCESS = { publisher: { name: "オーム社" }, profile: { email: "reader@local.test" } };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -47,7 +46,16 @@ describe("revokePublisherAccessAction（出版社アクセスの剥奪）", () =
   // deleteMany は対象が無くても成功する。0件のまま記録すると
   // 「剥奪した」という起きていない操作の行が監査ログに残ってしまう
   it("剥奪する権限が無ければ監査ログを書かずエラーを返す", async () => {
-    prismaMock.publisher.findUnique.mockResolvedValue({ id: PUBLISHER_ID, name: "オーム社" });
+    prismaMock.publisherAccess.findUnique.mockResolvedValue(null);
+
+    const result = await revokePublisherAccessAction(TARGET_ID, PUBLISHER_ID);
+
+    expect(result.error).toContain("アクセス権を持っていません");
+    expect(createAuditLogMock).not.toHaveBeenCalled();
+  });
+
+  it("読んだ直後に別の操作で剥奪されていたら（消えた件数が0）、監査ログを書かない", async () => {
+    prismaMock.publisherAccess.findUnique.mockResolvedValue(ACCESS);
     prismaMock.publisherAccess.deleteMany.mockResolvedValue({ count: 0 });
 
     const result = await revokePublisherAccessAction(TARGET_ID, PUBLISHER_ID);
@@ -57,8 +65,7 @@ describe("revokePublisherAccessAction（出版社アクセスの剥奪）", () =
   });
 
   it("実際に剥奪できたときだけ、監査ログを同じトランザクションの中でどの出版社かまで残す", async () => {
-    prismaMock.publisher.findUnique.mockResolvedValue({ id: PUBLISHER_ID, name: "オーム社" });
-    prismaMock.profile.findUnique.mockResolvedValue({ email: "reader@local.test" });
+    prismaMock.publisherAccess.findUnique.mockResolvedValue(ACCESS);
     prismaMock.publisherAccess.deleteMany.mockResolvedValue({ count: 1 });
 
     const result = await revokePublisherAccessAction(TARGET_ID, PUBLISHER_ID);

@@ -68,6 +68,23 @@ export function findAccountSettings(userId: string): Promise<AccountSettings | n
   });
 }
 
+/** ヘッダーのユーザーメニューに要る範囲（存在しなければ null）。 */
+export async function findHeaderProfile(
+  userId: string
+): Promise<{ displayName: string | null; role: "ADMIN" | "USER"; hasPublisherAccess: boolean } | null> {
+  const profile = await prisma.profile.findUnique({
+    where: { id: userId },
+    // 出版社の権限は有無だけ分かればよいので1件で足りる
+    select: { displayName: true, role: true, publisherAccess: { select: { id: true }, take: 1 } },
+  });
+  if (!profile) return null;
+  return {
+    displayName: profile.displayName,
+    role: profile.role,
+    hasPublisherAccess: profile.publisherAccess.length > 0,
+  };
+}
+
 // ────────────────────────────────────────────────────────────────────────
 // 管理画面用。⚠️ **email を返すのはここだけ**（公開側の PublicProfile は返さない）。
 // 管理者は退会の確認入力で対象のメールを照合するため必要で、認可は
@@ -272,15 +289,6 @@ export async function updateUserRole(
 ): Promise<"ADMIN" | "USER"> {
   const profile = await client.profile.update({ where: { id: profileId }, data: { role } });
   return profile.role;
-}
-
-/** 監査ログに「誰に対する操作か」を残すため、メールを引く（無ければ null）。 */
-export async function findProfileEmail(
-  profileId: string,
-  client: Prisma.TransactionClient = prisma
-): Promise<string | null> {
-  const profile = await client.profile.findUnique({ where: { id: profileId }, select: { email: true } });
-  return profile?.email ?? null;
 }
 
 /** 代行退会の判定（退会済みか・ロール・確認入力の照合）に使う形で1人を引く（無ければ null）。 */

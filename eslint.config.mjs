@@ -133,7 +133,7 @@ const eslintConfig = defineConfig([
     // 出典: node_modules/next/dist/docs/01-app/02-guides/data-security.md
     //   「Data Access Layer は新規プロジェクト向け／page.tsx への直書きはプロトタイプ向け」
     //   「We recommend choosing one data fetching approach and avoiding mixing them.」
-    files: ["src/app/**"],
+    files: ["src/app/**", "src/components/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -142,7 +142,7 @@ const eslintConfig = defineConfig([
             {
               name: "@/lib/prisma",
               message:
-                "app（画面と、またがる Server Action）から DB を直接叩かない。features/<name>/db/ の関数を呼び、画面はそこから DTO を受け取ること。",
+                "app と components から DB を直接叩かない。features/<name>/db/ の関数を呼び、画面はそこから DTO を受け取ること。",
             },
           ],
         },

@@ -19,7 +19,7 @@ vi.mock("@/features/account/actions/update-user-role", () => ({
 vi.mock("@/features/account/actions/grant-publisher-access", () => ({
   grantPublisherAccessAction: (...args: unknown[]) => grantPublisherAccessMock(...args),
 }));
-vi.mock("./revoke-publisher-access", () => ({
+vi.mock("@/features/account/actions/revoke-publisher-access", () => ({
   revokePublisherAccessAction: (...args: unknown[]) => revokePublisherAccessMock(...args),
 }));
 vi.mock("@/features/account/actions/withdraw-user-as-admin", () => ({

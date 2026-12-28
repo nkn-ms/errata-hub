@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 type Props = {
   reportId: string;
   initialComments: PublisherCommentView[];
-  // 回答できるときだけ渡す（＝入力欄を出す条件そのもの）。判定は services/publisher-access.ts。
+  // 回答できるときだけ渡す（＝入力欄を出す条件そのもの）。判定は features/report/db/comment-permission.ts。
   // **誰として書くことになるか**を添えるのは、送る前に画面で確かめられるようにするため
   commentAs?: { publisherName: string; byAdmin: boolean };
 };

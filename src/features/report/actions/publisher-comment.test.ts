@@ -36,9 +36,9 @@ vi.mock("@/services/rate-limit", async (importOriginal) => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getUser: getUserMock } }),
 }));
-// 認可そのものは services/publisher-access.test.ts で見る。ここでは
+// 認可そのものは features/report/db/comment-permission.test.ts で見る。ここでは
 // 「判定結果をアクションが正しく使うか」だけを見たいので差し替える
-vi.mock("@/services/publisher-access", () => ({
+vi.mock("@/features/report/db/comment-permission", () => ({
   checkPublisherCommentPermission: checkPermissionMock,
 }));
 vi.mock("@/services/auth", () => ({
@@ -134,7 +134,7 @@ describe("addPublisherCommentAction（出版社として回答する）", () => 
   });
 
   // 見ているのは「判定を送信のたびにやり直しているか」であって、競合に勝てることではない
-  // （READ COMMITTED では閉じない＝ services/publisher-access.ts のコメント）
+  // （READ COMMITTED では閉じない＝ features/report/db/comment-permission.ts のコメント）
   it("権限の判定は画面ではなくサーバー側でやり直す", async () => {
     await addPublisherCommentAction(REPORT_ID, { body: "回答" });
 

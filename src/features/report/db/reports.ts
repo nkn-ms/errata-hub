@@ -15,7 +15,7 @@ import type { SubmittedReport, SubmittedReportBody } from "@/features/report/sch
  * 読み取りが満たすべき条件は3つで、Next.js のガイドがそのまま挙げているもの
  * （`node_modules/next/dist/docs/01-app/02-guides/data-security.md`）:
  *   1. サーバーでしか動かない … 先頭の `import "server-only"`（クライアントから import するとビルドが落ちる）
- *   2. 認可を行う … 公開情報なのでここでは不要。閲覧者ごとに変わる判定は呼び出し側（services/publisher-access.ts）
+ *   2. 認可を行う … 公開情報なのでここでは不要。閲覧者ごとに変わる判定は別の関数にする（comment-permission.ts）
  *   3. **安全で最小の DTO を返す** … 生の行ではなく `Report`（= types.ts）を返す。下の ⚠️ を参照
  *
  * ⚠️ **書き込みの認可は、呼び出し側（Server Action と Route Handler）が済ませてから呼ぶ**（ここでは確かめない）。
@@ -160,7 +160,7 @@ export async function findReportsByIsbn(isbn: string): Promise<Report[]> {
 /**
  * 出版社の担当者に見せる、自社の書籍への投稿（それぞれ最新順）。
  *
- * 未対応は、運営者の連絡前でまだ回答できない（services/publisher-access.ts）ので除く。
+ * 未対応は、運営者の連絡前でまだ回答できない（features/report/db/comment-permission.ts）ので除く。
  * 却下は回答できるが、無効と判断した投稿に回答を求める理由が無いので除く。
  * 回答済み＝その書籍の出版社の回答が1件でもある（運営者の代理記載も含む）。
  */

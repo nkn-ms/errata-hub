@@ -18,7 +18,7 @@ import { PublisherComments } from "@/features/report/components/publisher-commen
 import {
   checkPublisherCommentPermission,
   type PublisherCommentPermission,
-} from "@/services/publisher-access";
+} from "@/features/report/db/comment-permission";
 import { formatJstDateTime } from "@/utils/format";
 import { CtaLink } from "@/components/ui/cta-link";
 import { ExternalLinkMark } from "@/components/ui/external-link-mark";
