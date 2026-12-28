@@ -18,7 +18,7 @@ import { PAGE_CONTAINER } from "@/constants/layout";
 //    getHeaderUser()（Supabase の getUser ＋ Profile 1件）が走る。CSP nonce の都合で
 //    どのページも既に動的レンダリングなので、静的化を壊してはいない。
 export async function SiteHeader() {
-  const { userName, isAdmin } = await getHeaderUser();
+  const { userName, isAdmin, hasPublisherAccess } = await getHeaderUser();
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
@@ -37,7 +37,7 @@ export async function SiteHeader() {
             （管理画面の帯は配色が別物なので対象外＝globals.css の注記参照）。 */}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <ThemeToggle />
-          <HeaderNav userName={userName} isAdmin={isAdmin} />
+          <HeaderNav userName={userName} isAdmin={isAdmin} hasPublisherAccess={hasPublisherAccess} />
         </div>
       </div>
     </header>

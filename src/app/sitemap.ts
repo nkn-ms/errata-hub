@@ -23,7 +23,7 @@ import { routes } from "@/constants/routes";
 //   Google: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
 //
 // 載せるのは公開ページだけ。次は意図的に除外している:
-//   - ログイン必須（/submit・/account 配下・/admin 配下）と認証フロー（/auth 配下）
+//   - ログイン必須（/submit・/account 配下・/publisher 配下・/admin 配下）と認証フロー（/auth 配下）
 //     … そもそも検索から来ても使えない
 //   - /users/[id] … 投稿者のプロフィールを運営側から能動的に検索へ送らない。
 //     リンクを辿れば到達できるが、sitemap は「載せてください」という積極的な申告なので分けて考える

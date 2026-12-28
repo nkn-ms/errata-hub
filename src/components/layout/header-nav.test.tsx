@@ -53,6 +53,19 @@ describe("HeaderNav の管理画面リンク", () => {
   });
 });
 
+describe("HeaderNav の「自社の本への投稿」", () => {
+  it("出版社の権限を持つ人のメニューにだけ出る", () => {
+    const { unmount } = render(<HeaderNav userName="担当者" hasPublisherAccess />);
+    openUserMenu("担当者");
+    expect(screen.getByRole("menuitem", { name: "自社の本への投稿" }).getAttribute("href")).toBe("/publisher/reports");
+    unmount();
+
+    render(<HeaderNav userName="読者" />);
+    openUserMenu("読者");
+    expect(screen.queryByRole("menuitem", { name: "自社の本への投稿" })).toBeNull();
+  });
+});
+
 describe("HeaderNav のログイン・会員登録リンク", () => {
   afterEach(() => {
     currentPath.pathname = "/";

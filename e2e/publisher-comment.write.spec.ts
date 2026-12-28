@@ -113,13 +113,29 @@ test.describe("出版社からの回答", () => {
     await login(page, READER);
     await page.goto(`/reports/${reportId}`);
     await expect(page.getByLabel(COMMENT_FORM)).toHaveCount(0);
+    // 担当者用の一覧も、メニューに出ず、URL を直接開いても無い
+    await page.getByRole("button", { name: "ローカル読者" }).click();
+    await expect(page.getByRole("menuitem", { name: "アカウント設定" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "自社の本への投稿" })).toHaveCount(0);
+    expect((await page.goto("/publisher/reports"))?.status()).toBe(404);
 
     await login(page, ADMIN);
     await setPublisherAccess(page, true);
 
-    // 付与された本人は「代理」ではなく出版社本人として書ける
+    // 付与された本人は、メニューから自社の本への投稿を開き、未回答の中から見つけられる
     await login(page, READER);
-    await page.goto(`/reports/${reportId}`);
+    await page.getByRole("button", { name: "ローカル読者" }).click();
+    await page.getByRole("menuitem", { name: "自社の本への投稿" }).click();
+    await page.waitForURL(/\/publisher\/reports$/);
+    await expect(page.getByText(`${SEED_PUBLISHER}の書籍に寄せられた投稿です。`)).toBeVisible();
+    const unanswered = page.getByRole("region", { name: /^未回答/ });
+    const answered = page.getByRole("region", { name: /^回答済み/ });
+    const card = `a[href="/reports/${reportId}"]`;
+    await expect(answered.locator(card)).toHaveCount(0);
+    await unanswered.locator(card).click();
+    await page.waitForURL(new RegExp(`/reports/${reportId}$`));
+
+    // 「代理」ではなく出版社本人として書ける
     await expect(page.getByLabel(COMMENT_FORM)).toBeVisible();
     await expect(page.getByText("運営者が代理で記載します")).toHaveCount(0);
 
@@ -134,6 +150,19 @@ test.describe("出版社からの回答", () => {
     // リロードしても残る（クライアントの一覧に足しただけでなく保存されている）
     await page.reload();
     await expect(savedAnswers(page).getByText(body)).toBeVisible();
+
+    // 回答すると「回答済み」へ移る
+    await page.goto("/publisher/reports");
+    await expect(answered.locator(card)).toBeVisible();
+    await expect(unanswered.locator(card)).toHaveCount(0);
+
+    // 却下した投稿は並ばない
+    await login(page, ADMIN);
+    await setStatus(page, reportId, "却下");
+    await login(page, READER);
+    await page.goto("/publisher/reports");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("自社の本への投稿");
+    await expect(page.locator(card)).toHaveCount(0);
 
     // 後片付け（権限を残すと他のテストの前提が変わる）
     await login(page, ADMIN);

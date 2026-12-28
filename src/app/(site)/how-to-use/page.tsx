@@ -151,7 +151,7 @@ export default function HowToUsePage() {
               {site.contactEmail}
             </a>{" "}
             までご連絡ください。運営者が確認のうえ、そのアカウントに自社書籍への回答権限を付与します。
-            権限が付くと、対象の投稿ページに回答の入力欄が表示されます。
+            権限が付くと、右上のメニューの「自社の本への投稿」から、対象の投稿を確認して回答できます。
           </p>
           <ul className="bg-white rounded-lg border border-gray-200 p-4 space-y-2">
             {PUBLISHER_ANSWERS.map((item) => (

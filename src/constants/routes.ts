@@ -45,6 +45,9 @@ export const routes = {
   book: (isbn: string) => `/books/${isbn}`,
   user: (id: string) => `/users/${id}`,
 
+  // 出版社の担当者が、自社の書籍への投稿を見る画面（権限のある人だけ）
+  publisherReports: "/publisher/reports",
+
   auth: {
     callback: "/auth/callback",
     confirm: "/auth/confirm",
