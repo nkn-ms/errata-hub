@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/constants/routes";
 import { RATE_LIMITS } from "@/constants/rate-limits";
 import { EMAIL_KIND } from "@/constants/audit";
-import { getRequestOrigin } from "@/services/auth";
+import { getRequestOrigin } from "@/features/account/utils/auth-redirect";
 import { checkRateLimit, clientIp, rateLimitKey, rateLimitMessage } from "@/services/rate-limit";
 import { recordEmailSendFailure } from "@/services/audit";
 import { isRegisteredEmail } from "@/features/account/db/profiles";

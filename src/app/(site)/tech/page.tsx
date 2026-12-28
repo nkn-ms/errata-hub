@@ -32,7 +32,7 @@ const TREE = `src/
 │                         複数の機能にまたがる操作も、使う画面の隣に置く
 │   ├── (site)/             公開ページ
 │   ├── admin/              管理画面
-│   └── api/                Route Handler（HTTP で直接受ける必要がある4本だけ）
+│   └── api/                Route Handler（HTTP で直接受ける必要があるものだけ）
 ├── features/             機能ごとのまとまり（下は「投稿」の例）
 │   └── report/
 │       ├── actions/        この機能だけで完結する操作。1つ1ファイルの Server Action（フォームの送信先をサーバー上の関数に直接向ける仕組み）
