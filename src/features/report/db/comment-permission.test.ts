@@ -11,7 +11,7 @@ const { prismaMock } = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 
-import { checkPublisherCommentPermission } from "./publisher-access";
+import { checkPublisherCommentPermission } from "./comment-permission";
 
 const PROFILE_ID = "profile-1";
 const REPORT_ID = "report-1";

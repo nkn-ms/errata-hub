@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { AdminProfileRow } from "@/features/account/db/profiles";
 import type { PublisherOption } from "@/features/publisher/db/publishers";
 import { grantPublisherAccessAction } from "@/features/account/actions/grant-publisher-access";
-import { revokePublisherAccessAction } from "./revoke-publisher-access";
+import { revokePublisherAccessAction } from "@/features/account/actions/revoke-publisher-access";
 import { updateUserRoleAction } from "@/features/account/actions/update-user-role";
 import { withdrawUserAsAdminAction } from "@/features/account/actions/withdraw-user-as-admin";
 import { withdrawalConfirmationLabel } from "@/utils/withdrawal";

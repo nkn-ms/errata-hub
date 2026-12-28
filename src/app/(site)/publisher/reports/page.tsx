@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "自社の本への投稿 | Errata Hu
 
 // 出版社の担当者が、自分が回答できる投稿を探す画面。回答そのものは投稿詳細で行う。
 // 並ぶのは公開済みの投稿だけなので、ここの判定は「出すかどうか」の話。回答できるかは
-// 送信のたびに services/publisher-access.ts の checkPublisherCommentPermission が確かめる。
+// 送信のたびに features/report/db/comment-permission.ts の checkPublisherCommentPermission が確かめる。
 export default async function PublisherReportsPage() {
   const supabase = await createClient();
   const {

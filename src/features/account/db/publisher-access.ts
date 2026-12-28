@@ -6,8 +6,8 @@ import type { Prisma } from "@/generated/prisma/client";
  * **出版社のアクセス権（PublisherAccess）の付与と剥奪。** 管理者がユーザー管理の画面から行う。
  * 条件と根拠は features/report/db/reports.ts の冒頭と同じ（認可は呼び出し側の Server Action）。
  *
- * ⚠️ 「この人はこの投稿に出版社として回答できるか」の判定は services/publisher-access.ts
- *    （回答の操作が使う横断処理）。ここは行を引く・足す・消すだけ。
+ * ⚠️ 「この人はこの投稿に出版社として回答できるか」の判定は features/report/db/comment-permission.ts。
+ *    ここは行を引く・足す・消すだけ。
  */
 
 /** その人が権限を持つ出版社（名前順）。無ければ空。 */
@@ -38,14 +38,23 @@ export function grantPublisherAccess(
 }
 
 /**
- * アクセス権を剥奪する。剥奪できたら true、その人が持っていなければ false
- * （deleteMany は対象が無くても成功するので、消えた件数で判定する）。
+ * アクセス権を剥奪し、監査ログに残す出版社名と対象者のメールを返す（grantPublisherAccess と対）。
+ * その人が持っていなければ null。行が消えると名前を辿れないので、消す前に読む。
+ *
+ * 消えた件数も見るのは、読んでから消すまでの間に別の操作が剥奪していたとき、
+ * 起きていない剥奪を記録させないため。
  */
 export async function revokePublisherAccess(
   profileId: string,
   publisherId: string,
   client: Prisma.TransactionClient = prisma
-): Promise<boolean> {
+): Promise<{ publisher: { name: string }; profile: { email: string } } | null> {
+  const access = await client.publisherAccess.findUnique({
+    where: { profileId_publisherId: { profileId, publisherId } },
+    select: { publisher: { select: { name: true } }, profile: { select: { email: true } } },
+  });
+  if (!access) return null;
+
   const { count } = await client.publisherAccess.deleteMany({ where: { profileId, publisherId } });
-  return count > 0;
+  return count > 0 ? access : null;
 }
